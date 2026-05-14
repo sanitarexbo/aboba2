@@ -1,0 +1,3183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>9INE SOFTWARE</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script type="module" src="https://unpkg.com/@splinetool/viewer@1.9.8/build/spline-viewer.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    *::-webkit-scrollbar { display: none; }
+    * { -ms-overflow-style: none; scrollbar-width: none; }
+    html { overflow-x: hidden; scroll-behavior: smooth; }
+
+
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 2.5rem;
+      background: rgba(23,30,41,0.75);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #1c2635;
+    }
+    .nav-logo {
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      color: #fff;
+      text-decoration: none;
+    }
+    .nav-links { display: flex; align-items: center; gap: 0.5rem; }
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.5rem 1.1rem;
+      border-radius: 999px;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .btn-login { color: #7a5def; background: transparent; border: 1px solid #1c2635; }
+    .btn-login:hover { color: #a990ff; border-color: #7a5def; background: #212428; }
+    .btn-signup { color: #171e29; background: #7a5def; border: 1px solid #542fea; }
+    .btn-signup:hover { background: #542fea; border-color: #7a5def; }
+    .btn-account {
+      display: none;
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: #1c2635;
+      border: 1px solid #212428;
+      text-decoration: none;
+      transition: background 0.2s, border-color 0.2s;
+      padding: 0;
+    }
+    .btn-account.visible { display: flex; align-items: center; justify-content: center; }
+    .btn-account:hover { background: #212428; border-color: #7a5def; }
+
+    #bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 2; /* Ensure it is above the gradient layer (0) */
+      pointer-events: none;
+    }
+    body {
+      background: #080808;
+      color: #fff;
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .bg-gradient-layer {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: radial-gradient(ellipse at 50% 40%, rgba(122, 93, 239, 0.15) 0%, rgba(23,30,41,1) 80%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hero, .feature-section, .reviews-section, .portal-section, .pricing, footer { position: relative; z-index: 2; }
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100vh;
+      padding: 0 10%;
+      text-align: left;
+      background: transparent; /* Allows bg stars to show */
+      position: relative;
+      overflow: hidden;
+    }
+    .hero > * { width: fit-content; max-width: 90vw; position: relative; z-index: 2; }
+    .hero-3d-bg {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 1; 
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .hero-3d-bg spline-viewer {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .hero-3d-bg spline-viewer {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transform: translateX(20%);
+    }
+    .hero-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      color: #7a5def;
+      margin-bottom: 1rem;
+    }
+    .hero h1 {
+      font-size: 8rem;
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #fff;
+      line-height: 1;
+      text-shadow: 0 0 80px rgba(255,255,255,0.06), 0 2px 0 #000;
+    }
+    .hero-badge {
+      margin-top: 2rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: #1c2635;
+      border: 1px solid #212428;
+      border-radius: 999px;
+      padding: 0.4rem 1.2rem;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: #7a5def;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .hero-badge .status-dot {
+      width: 8px;
+      height: 8px;
+      background: #7a5def;
+      border-radius: 50%;
+      display: inline-block;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .hero-badge .status-dot::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: #7a5def;
+      border-radius: 50%;
+      animation: pulse 2s infinite ease-in-out;
+    }
+    .hero-badge .operational {
+      color: #7a5def;
+      font-weight: 700;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.7); opacity: 0.15; }
+    }
+    .btn-buy {
+      margin-top: 2.5rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 1rem 3rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #7a5def, #542fea);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 30px rgba(122,93,239,0.2);
+      overflow: hidden;
+      position: relative;
+    }
+    .btn-buy:hover { background: linear-gradient(135deg, #542fea, #7a5def); transform: translateY(-2px); box-shadow: 0 0 40px rgba(122,93,239,0.35); }
+    .btn-buy svg { width: 14px; height: 14px; fill: #fff; }
+    .scroll-arrow {
+      position: absolute;
+      bottom: 7rem;
+      font-size: 1.3rem;
+      color: #666;
+      animation: bounce 1.8s infinite;
+      pointer-events: auto;
+      z-index: 10;
+      padding: 1rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(7px); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-up { opacity: 0; animation: fadeUp 0.7s ease forwards; }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.25s; }
+    .delay-3 { animation-delay: 0.4s; }
+    .delay-4 { animation-delay: 0.55s; }
+    .reveal { opacity: 0; transform: translateY(36px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .feature-section { padding: 5rem 2rem 3rem; display: flex; justify-content: center; pointer-events: auto; }
+    .feature-block {
+      background: #1c2635;
+      border: 1px solid #212428;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 960px;
+      overflow: hidden;
+      pointer-events: auto;
+    }
+    .feature-screenshot {
+      width: 100%;
+      height: 400px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.08), transparent 28%),
+        radial-gradient(circle at 70% 30%, rgba(255,255,255,0.08), transparent 28%),
+        #000;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid #1a1a1a;
+      pointer-events: none;
+    }
+    .feature-screenshot::before {
+      content: '';
+      position: absolute;
+      inset: 4rem 8%;
+      border: 1px solid rgba(255,255,255,0.08);
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 46px 46px;
+      opacity: 0.9;
+      transform: perspective(800px) rotateX(58deg);
+      transform-origin: center bottom;
+    }
+    .feature-screenshot::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 90px;
+      background: linear-gradient(to bottom, transparent, #0e0e0e);
+    }
+    .screen-label {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      color: rgba(255,255,255,0.2);
+      text-transform: uppercase;
+      z-index: 2;
+    }
+    .feature-info {
+      padding: 2.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 2rem;
+      pointer-events: auto;
+    }
+    .feature-item .tag { font-size: 0.62rem; letter-spacing: 0.25em; text-transform: uppercase; color: #3a3a3a; margin-bottom: 0.3rem; }
+    .feature-item .name { font-size: 0.95rem; font-weight: 700; color: #bbb; margin-bottom: 0.35rem; }
+    .feature-item .desc { font-size: 0.78rem; color: #444; line-height: 1.6; }
+
+    .reviews-section {
+      padding: 2rem 2rem 4rem;
+      display: flex;
+      justify-content: center;
+    }
+    .reviews-shell {
+      width: 100%;
+      max-width: 960px;
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(320px, 1.1fr);
+      gap: 2.5rem;
+      align-items: center;
+    }
+    .reviews-copy h2 {
+      font-size: clamp(2rem, 5vw, 4.6rem);
+      line-height: 0.95;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 900;
+    }
+    .reviews-copy p {
+      margin-top: 1.2rem;
+      max-width: 25rem;
+      color: #555;
+      font-size: 0.88rem;
+      line-height: 1.8;
+    }
+    .reviews-panel {
+      background: rgba(28,38,53,0.7);
+      border: 1px solid #212428;
+      border-radius: 18px;
+      padding: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .reviews-panel h3 {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.28em;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      color: #555;
+    }
+    .reviews-fade-top,
+    .reviews-fade-bottom {
+      position: absolute;
+      left: 0; right: 0;
+      height: 4rem;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .reviews-fade-top { top: 3.5rem; background: linear-gradient(to bottom, rgba(28,38,53,0.96), rgba(28,38,53,0)); }
+    .reviews-fade-bottom { bottom: 0; background: linear-gradient(to top, rgba(28,38,53,0.96), rgba(28,38,53,0)); }
+    .reviews-window { max-height: 500px; overflow: hidden; position: relative; }
+    .reviews-track { display: flex; flex-direction: column; gap: 1rem; animation: scrollReviews 34s linear infinite; }
+    .reviews-panel:hover .reviews-track { animation-play-state: paused; }
+    @keyframes scrollReviews { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+    .review-item { padding-bottom: 1rem; border-bottom: 1px solid #1f1f1f; }
+    .review-row { display: flex; align-items: flex-start; gap: 0.75rem; }
+    .review-avatar {
+      width: 2rem; height: 2rem;
+      border-radius: 50%;
+      background: rgba(220,38,38,0.16);
+      color: #f87171;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .review-name { font-size: 0.88rem; font-weight: 700; color: #ddd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .review-stars { display: flex; align-items: center; gap: 0.18rem; margin: 0.35rem 0; color: #facc15; }
+    .review-stars svg { width: 0.78rem; height: 0.78rem; fill: currentColor; stroke: currentColor; }
+    .review-text { font-size: 0.78rem; color: #858585; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+    .portal-section {
+      padding: 2rem 2rem 4rem;
+      display: flex;
+      justify-content: center;
+    }
+    .portal-container { width: 100%; max-width: 1180px; }
+    .portal-heading { margin-bottom: 1.5rem; max-width: 42rem; }
+    .portal-heading h2 { font-size: clamp(2rem, 5vw, 4.8rem); font-weight: 900; letter-spacing: 0.06em; line-height: 0.96; text-transform: uppercase; }
+    .portal-heading p { margin-top: 1rem; color: #555; font-size: 0.88rem; line-height: 1.8; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+    .stat-card, .portal-card {
+      background: rgba(28,38,53,0.8);
+      border: 1px solid #212428;
+      border-radius: 16px;
+      box-shadow: 0 20px 70px rgba(0,0,0,0.25);
+    }
+    .stat-card { padding: 1.15rem; display: flex; align-items: center; justify-content: space-between; min-height: 105px; border-left: 2px solid #e5e5e5; }
+    .stat-label { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: #555; }
+    .stat-value { margin-top: 0.55rem; font-size: 1.65rem; font-weight: 900; color: #e8e8e8; }
+    .stat-icon { color: #333; }
+    .portal-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 1.25rem; align-items: start; }
+    .portal-card { overflow: hidden; }
+    .portal-card-header { padding: 1rem 1.15rem; border-bottom: 1px solid #1b1b1b; }
+    .portal-card-header h3 { font-size: 0.78rem; color: #777; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 800; }
+    .portal-card-body { padding: 1.1rem; }
+    .update-item { border: 1px solid #1b1b1b; border-radius: 12px; overflow: hidden; margin-bottom: 0.8rem; background: #0b0b0b; }
+    .update-toggle { width: 100%; padding: 1rem; background: transparent; color: #d7d7d7; border: 0; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 800; letter-spacing: 0.05em; }
+    .update-toggle span:last-child { color: #555; transition: transform 0.2s; }
+    .update-item.open .update-toggle span:last-child { transform: rotate(45deg); }
+    .update-body { display: none; padding: 0 1rem 1rem; color: #777; font-size: 0.84rem; line-height: 1.7; }
+    .update-item.open .update-body { display: block; }
+    .update-body small { color: #444; }
+    .media-frame { position: relative; aspect-ratio: 16 / 9; background: #050505; }
+    .media-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .media-caption { padding: 0.8rem 1rem; color: #bbb; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; border-top: 1px solid #1b1b1b; }
+    .carousel-controls { display: flex; gap: 0.6rem; padding: 0 1rem 1rem; }
+    .carousel-controls button, .modal-btn {
+      background: #111;
+      border: 1px solid #242424;
+      color: #aaa;
+      border-radius: 10px;
+      padding: 0.7rem 1rem;
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: background 0.2s, transform 0.2s, border-color 0.2s;
+    }
+    .carousel-controls button:hover, .modal-btn:hover { background: #191919; border-color: #333; transform: translateY(-1px); }
+    .support-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; color: #777; }
+    .support-table th { color: #aaa; text-align: left; font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; padding: 0.7rem 0.4rem; border-bottom: 1px solid #222; }
+    .support-table td { padding: 0.75rem 0.4rem; border-bottom: 1px solid #171717; }
+    .discord-icon {
+      width: 1.1rem;
+      height: 1.1rem;
+      color: #738adb;
+      display: inline-block;
+      filter: drop-shadow(0 0 8px rgba(115,138,219,0.45));
+      vertical-align: middle;
+    }
+
+    .auth-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 2100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.86);
+      backdrop-filter: blur(10px);
+      padding: 1rem;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .auth-modal.visible { display: flex; opacity: 1; }
+    .auth-box { width: 100%; max-width: 520px; max-height: 92vh; overflow: auto; background: #0e0e0e; border: 1px solid #222; border-radius: 20px; transform: scale(0.96); transition: transform 0.25s ease; }
+    .auth-modal.visible .auth-box { transform: scale(1); }
+    .auth-header, .auth-footer { padding: 1rem 1.25rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1b1b1b; }
+    .auth-footer { border-top: 1px solid #1b1b1b; border-bottom: 0; justify-content: flex-end; gap: 0.75rem; }
+    .auth-header h3 { font-size: 0.9rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 900; }
+    .auth-close { width: 34px; height: 34px; border-radius: 8px; background: #111; border: 1px solid #242424; color: #777; cursor: pointer; }
+    .auth-body { padding: 1.25rem; color: #777; font-size: 0.84rem; line-height: 1.7; }
+    .auth-body hr { border: 0; border-top: 1px solid #202020; margin: 1rem 0; }
+    .auth-body ul { padding-left: 1.2rem; }
+    .auth-body code { background: #050505; border: 1px solid #222; color: #ccc; border-radius: 6px; padding: 0.08rem 0.35rem; }
+    .auth-input { width: 100%; background: #090909; color: #ddd; border: 1px solid #222; border-radius: 10px; padding: 0.85rem 1rem; outline: none; margin-bottom: 0.75rem; }
+    .auth-input:focus { border-color: #444; }
+    .captcha-box { width: 304px; max-width: 100%; height: 78px; border: 1px solid #282828; border-radius: 8px; background: #090909; display: flex; align-items: center; justify-content: center; color: #555; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; }
+
+    .pricing { display: flex; flex-direction: column; align-items: center; }
+    @keyframes border-spin {
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .flare-border-container {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      padding: 1px;
+      background: rgba(255,255,255,0.04);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .flare-border-container::before {
+      content: '';
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      top: -50%;
+      left: -50%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 40%,
+        var(--flare-color, #ffffff) 50%,
+        transparent 60%
+      );
+      animation: border-spin 5s linear infinite;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.4;
+      transition: opacity 0.3s ease;
+    }
+    .flare-border-container:hover::before {
+      opacity: 1;
+    }
+    .flare-border-container:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.5), 0 0 25px var(--flare-color, transparent);
+    }
+    .flare-inner {
+      position: relative;
+      z-index: 2;
+      background: #0e0e0e;
+      height: 100%;
+      border-radius: 15px;
+      transition: background 0.3s ease;
+    }
+    .flare-border-container:hover .flare-inner {
+      background: #131313;
+    }
+    /* Compact pricing card overrides */
+    #pricing .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+    #pricing .flare-border-container {
+      width: 100%;
+      margin: 0;
+      display: flex;
+    }
+    #pricing .flare-inner {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    #pricing .flare-inner {
+      padding: 1.1rem 0.9rem !important;
+    }
+    #pricing .flare-inner > div:first-of-type {
+      padding-bottom: 0.75rem !important;
+      margin-bottom: 0.75rem !important;
+    }
+    #pricing .flare-inner > div:first-of-type > div:first-child {
+      width: 2rem !important;
+      height: 2rem !important;
+      font-size: 0.8rem !important;
+      margin-bottom: 0.45rem !important;
+    }
+    #pricing .flare-inner > div:first-of-type h2 {
+      font-size: 0.9rem !important;
+      letter-spacing: 0.18em !important;
+      margin-bottom: 0.25rem !important;
+    }
+    #pricing .flare-inner > div:first-of-type p {
+      font-size: 0.6rem !important;
+      min-height: 1.4rem !important;
+      margin-bottom: 0.55rem !important;
+      line-height: 1.35 !important;
+    }
+    #pricing .flare-inner > div:first-of-type .text-4xl {
+      font-size: 1.65rem !important;
+    }
+    #pricing .flare-inner > div:first-of-type .text-xs {
+      font-size: 0.62rem !important;
+    }
+    #pricing .flare-inner ul {
+      gap: 0.35rem !important;
+      margin-bottom: 0.85rem !important;
+    }
+    #pricing .flare-inner ul > li svg {
+      width: 0.8rem !important;
+      height: 0.8rem !important;
+    }
+    #pricing .flare-inner ul > li span {
+      font-size: 0.68rem !important;
+      line-height: 1.3 !important;
+    }
+    #pricing .flare-inner button {
+      padding: 0.55rem 0.5rem !important;
+      font-size: 0.62rem !important;
+      border-radius: 8px !important;
+    }
+    #pricing .flare-inner .absolute.-top-3 {
+      font-size: 0.5rem !important;
+      padding: 0.12rem 0.5rem !important;
+      letter-spacing: 0.15em !important;
+    }
+
+    /* Pricing header (matches reviews section styling) */
+    .pricing { padding: 5rem 2rem 7rem; flex-direction: column; align-items: center; }
+    .pricing-header {
+      max-width: 720px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 0 1rem;
+    }
+    .pricing-eyebrow {
+      font-size: 0.65rem;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      color: #3a3a3a;
+      margin-bottom: 1rem;
+      font-weight: 700;
+    }
+    .pricing-title {
+      font-size: clamp(2rem, 5vw, 4.6rem);
+      line-height: 0.95;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 900;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.9rem;
+      justify-content: center;
+    }
+    .pricing-info {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+      color: #555;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+      flex-shrink: 0;
+    }
+    .pricing-info:hover { color: #fff; border-color: rgba(255,255,255,0.18); background: rgba(255,255,255,0.06); }
+
+    /* Period Toggle - same style as Plan Details */
+    .period-toggle {
+      display: inline-flex;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.03);
+      padding: 2px;
+    }
+    .period-btn {
+      background: transparent;
+      border: none;
+      color: #888;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.45rem 1.1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .period-btn.active {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .period-btn:hover:not(.active) {
+      color: #ddd;
+      background: rgba(255,255,255,0.06);
+    }
+    .pricing-copy {
+      margin-top: 1.2rem;
+      max-width: 32rem;
+      margin-left: auto;
+      margin-right: auto;
+      color: #555;
+      font-size: 0.88rem;
+      line-height: 1.8;
+    }
+
+
+
+    /* Notification toast */
+    .notification-stack {
+      position: fixed;
+      top: 5.5rem;
+      right: 2rem;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      max-width: calc(100vw - 2rem);
+      pointer-events: none;
+    }
+    .notification-toast {
+      width: 340px;
+      max-width: 100%;
+      transform: translateX(420px);
+      transition: transform 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease, max-height 0.4s ease, margin 0.4s ease;
+      opacity: 0;
+      pointer-events: auto;
+    }
+    .notification-toast.visible {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    .notification-toast.dismissing {
+      transform: translateX(420px);
+      opacity: 0;
+    }
+    .notification-panel {
+      position: relative;
+      background: rgba(14,14,14,0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 1rem 1rem 1rem 1.1rem;
+      padding-right: 2.8rem;
+      border-radius: 14px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.02);
+      overflow: hidden;
+    }
+    .notification-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.18), transparent 40%, transparent 60%, rgba(255,255,255,0.12));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+              mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+              mask-composite: exclude;
+      pointer-events: none;
+    }
+    .notification-close {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      background: transparent;
+      border: 0;
+      color: #555;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s;
+      z-index: 3;
+    }
+    .notification-close:hover { color: #fff; }
+    .notification-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      position: relative;
+      z-index: 2;
+    }
+    .notification-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      color: #fff;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+    .notification-title {
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.83rem;
+      letter-spacing: 0.02em;
+      margin-bottom: 0.25rem;
+    }
+    .notification-text {
+      color: #777;
+      font-family: 'DM Sans', monospace;
+      font-size: 0.72rem;
+      line-height: 1.5;
+      margin-bottom: 0.85rem;
+    }
+    .notification-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #fff;
+      color: #000;
+      border: 0;
+      padding: 0.5rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .notification-cta:hover { background: #e5e5e5; }
+    .notification-cta:active { transform: scale(0.96); }
+    .notification-cta svg { width: 12px; height: 12px; }
+
+    .notification-promo { border-color: rgba(255,85,85,0.25) !important; }
+    .notification-promo::before {
+      background: linear-gradient(135deg, rgba(255,85,85,0.25), transparent 40%, transparent 60%, rgba(255,85,85,0.18)) !important;
+    }
+    .promo-icon { background: linear-gradient(135deg, rgba(255,85,85,0.25), rgba(255,85,85,0.05)) !important; color: #ff5555 !important; border-color: rgba(255,85,85,0.35) !important; }
+    .ban-icon { background: linear-gradient(135deg, rgba(255,85,85,0.25), rgba(255,85,85,0.05)) !important; color: #ff5555 !important; border-color: rgba(255,85,85,0.35) !important; }
+
+    .promo-code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(0,0,0,0.4);
+      border: 1px dashed rgba(255,255,255,0.2);
+      border-radius: 6px;
+      padding: 0.4rem 0.6rem;
+      margin-bottom: 0.65rem;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      color: #aaa;
+    }
+    .promo-code-box:hover { border-color: #fff; background: rgba(0,0,0,0.6); color: #fff; }
+    .promo-code { font-family: ui-monospace, monospace; font-weight: 800; color: #fff; font-size: 0.78rem; letter-spacing: 0.04em; }
+    .promo-timer {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: #ff5555;
+      font-weight: 800;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      animation: pulseRed 1.6s infinite ease-in-out;
+    }
+    .promo-timer span { font-family: ui-monospace, monospace; font-size: 0.78rem; }
+    @keyframes pulseRed {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
+    .gateway-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 2200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(0,0,0,0.88);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .gateway-box {
+      width: 100%;
+      max-width: 42rem;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #050505;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      box-shadow: 0 0 50px rgba(0,0,0,0.8);
+      transform: translateY(24px) scale(0.97);
+      transition: transform 0.3s ease;
+    }
+    .gateway-modal.visible { opacity: 1; }
+    .gateway-modal.visible .gateway-box { transform: translateY(0) scale(1); }
+    .gateway-head {
+      height: 4rem;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      background: #0a0a0a;
+    }
+    .gateway-body { flex: 1; overflow-y: auto; padding: 2rem; }
+    .gateway-close {
+      width: 2rem;
+      height: 2rem;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: #666;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.2s, background 0.2s;
+    }
+    .gateway-close:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .gateway-input {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 1rem;
+      color: #fff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .gateway-input:focus { border-color: rgba(255,255,255,0.35); background: rgba(255,255,255,0.08); }
+    .gateway-field label {
+      display: block;
+      margin-bottom: 0.45rem;
+      color: #666;
+      font-size: 0.65rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .crypto-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .crypto-option {
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.06);
+      background: transparent;
+      color: #666;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      cursor: pointer;
+      transition: border-color 0.25s, background 0.25s, transform 0.25s, color 0.25s;
+    }
+    .crypto-option:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.18); transform: translateY(-2px); }
+    .crypto-option.selected { color: #fff; border-color: rgba(34,197,94,0.55); background: rgba(34,197,94,0.08); box-shadow: 0 0 24px rgba(34,197,94,0.12); }
+    .crypto-coin {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 900;
+      color: #050505;
+      background: linear-gradient(135deg, #fff, #777);
+      box-shadow: 0 12px 22px rgba(0,0,0,0.35);
+      transform-style: preserve-3d;
+      transition: transform 0.7s ease, box-shadow 0.25s ease;
+    }
+    .crypto-option:hover .crypto-coin { transform: rotateY(180deg); }
+    .crypto-option.selected .crypto-coin { box-shadow: 0 0 22px rgba(34,197,94,0.35); }
+    .crypto-option span { font-size: 0.65rem; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .deposit-box {
+      background: #0f0f0f;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .deposit-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(to right, transparent, #22c55e, transparent);
+      opacity: 0.5;
+    }
+    .deposit-address { display: flex; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
+    .deposit-address code { flex: 1; background: #000; color: #bbb; padding: 0.8rem; font-size: 0.72rem; word-break: break-all; }
+    .deposit-address button { background: #1a1a1a; border: 0; color: #bbb; padding: 0 1rem; cursor: pointer; transition: background 0.2s, color 0.2s; }
+    .deposit-address button:hover { background: #fff; color: #000; }
+    .terms-strip {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+      padding: 1rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(135deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015));
+      cursor: pointer;
+      transition: border-color 0.25s ease, background 0.25s ease, transform 0.2s ease;
+      overflow: hidden;
+    }
+    .terms-strip::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(34,197,94,0.7), transparent);
+      opacity: 0.55;
+    }
+    .terms-strip:hover { border-color: rgba(255,255,255,0.18); background: linear-gradient(135deg, rgba(255,255,255,0.07), rgba(255,255,255,0.025)); transform: translateY(-1px); }
+    .terms-check {
+      appearance: none;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 999px;
+      border: 1px solid #555;
+      background: #050505;
+      transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+      margin-top: 0.1rem;
+    }
+    .terms-check:checked { background: #22c55e; border-color: #22c55e; box-shadow: 0 0 16px rgba(34,197,94,0.35); }
+    
+    /* Radar Styles */
+    .radar-section { padding: 4rem 2rem; display: flex; justify-content: center; }
+    .radar-shell { width: 100%; max-width: 1100px; background: rgba(28,38,53,0.85) !important; border: 1px solid rgba(122,93,239,0.2) !important; border-radius: 20px; overflow: hidden; }
+    .radar-header { padding: 1.5rem 2rem; border-bottom: 1px solid rgba(122,93,239,0.1); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .radar-eyebrow { font-size: 0.65rem; letter-spacing: 0.4em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+    .radar-title { font-size: 1.8rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; }
+    .radar-controls-bar { display: flex; align-items: center; gap: 1.5rem; }
+    .radar-btn-toggle { background: rgba(122,93,239,0.1) !important; border: 1px solid rgba(122,93,239,0.3) !important; color: #fff !important; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; display: flex; align-items: center; gap: 0.5rem; transition: all 0.2s; }
+    .radar-btn-toggle:hover { background: var(--accent) !important; border-color: var(--accent) !important; }
+    .radar-status { font-size: 0.7rem; font-weight: 800; color: #666; display: flex; align-items: center; gap: 0.5rem; }
+    .radar-dot { width: 6px; height: 6px; background: #22c55e; border-radius: 50%; box-shadow: 0 0 10px #22c55e; animation: pulse 2s infinite; }
+    .radar-main { position: relative; height: 600px; background: #050505; display: flex; }
+    .radar-map-container { position: relative; flex: 1; overflow: hidden; background: #080808; }
+    .radar-map-img { width: 100%; height: 100%; object-fit: contain; opacity: 0.82; pointer-events: none; filter: brightness(0.9) contrast(1.08); }
+    .radar-settings-panel { width: 0; background: #0a0a0a !important; border-left: 0 solid rgba(122,93,239,0.1); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); overflow: hidden; }
+    .radar-settings-panel.open { width: 280px; border-left-width: 1px; padding: 1.5rem; }
+    .settings-grid { display: flex; flex-direction: column; gap: 2rem; }
+    .settings-group h4 { font-size: 0.65rem; text-transform: uppercase; color: #444; letter-spacing: 0.2em; margin-bottom: 1rem; }
+    .settings-group label { display: flex; align-items: center; gap: 0.75rem; color: #888; font-size: 0.75rem; font-weight: 600; cursor: pointer; margin-bottom: 0.75rem; transition: color 0.2s; }
+    .settings-group label:hover { color: #fff; }
+    .settings-group input[type="checkbox"] { accent-color: var(--accent); }
+    
+    /* Entity Rendering */
+    .entity { position: absolute; transform: translate(-50%, -50%); transition: all 0.5s ease-in-out; pointer-events: none; z-index: 10; }
+    .entity-dot { width: 10px; height: 10px; border-radius: 50%; border: none; position: relative; }
+    .entity-dot::after {
+      content: '';
+      position: absolute;
+      top: -3px; left: -3px;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid;
+      border-color: inherit;
+      animation: entityBlink 1.8s infinite ease-in-out;
+    }
+    @keyframes entityBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(1.4); }
+    }
+    .entity.PMC .entity-dot { background: #ff4444; box-shadow: 0 0 12px #ff4444; border-color: #ff4444; animation: blinkPMC 1.4s infinite ease-in-out; }
+    .entity.SCAV .entity-dot { background: #ffcc00; box-shadow: 0 0 12px #ffcc00; border-color: #ffcc00; animation: blinkSCAV 1.6s infinite ease-in-out; }
+    .entity.BOSS .entity-dot { background: #aa00ff; box-shadow: 0 0 12px #aa00ff; border-color: #aa00ff; animation: blinkBOSS 1.2s infinite ease-in-out; }
+    .entity.RAIDERS .entity-dot { background: #00ccff; box-shadow: 0 0 12px #00ccff; border-color: #00ccff; animation: blinkRAIDERS 1.5s infinite ease-in-out; }
+    @keyframes blinkPMC {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px #ff4444; }
+      50% { opacity: 0.35; box-shadow: 0 0 20px #ff4444; }
+    }
+    @keyframes blinkSCAV {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px #ffcc00; }
+      50% { opacity: 0.35; box-shadow: 0 0 20px #ffcc00; }
+    }
+    @keyframes blinkBOSS {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px #aa00ff; }
+      50% { opacity: 0.35; box-shadow: 0 0 22px #aa00ff; }
+    }
+    @keyframes blinkRAIDERS {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px #00ccff; }
+      50% { opacity: 0.35; box-shadow: 0 0 20px #00ccff; }
+    }
+    .entity-fov { position: absolute; top: 50%; left: 50%; width: 80px; height: 80px; background: conic-gradient(from -30deg, rgba(255,255,255,0.08) 0deg, rgba(255,255,255,0.08) 60deg, transparent 60deg); transform: translate(-50%, -50%); border-radius: 50%; display: none; }
+    #radar-entities.show-fov .entity-fov { display: block; }
+    .entity-info { position: absolute; top: 14px; left: 14px; white-space: nowrap; font-family: 'DM Sans', monospace; line-height: 1.3; pointer-events: none; display: none; background: rgba(0,0,0,0.6); padding: 4px 6px; border-radius: 4px; backdrop-filter: blur(4px); }
+    #radar-entities.show-labels .entity-info { display: block; }
+    .e-name { font-size: 10px; font-weight: 800; color: #fff; display: none; }
+    #radar-entities.show-names .e-name { display: block; }
+    .e-weapon { font-size: 9px; color: #ddd; display: none; }
+    #radar-entities.show-weapon .e-weapon { display: block; }
+    .e-ammo { font-size: 9px; color: var(--accent); display: none; font-weight: 800; }
+    #radar-entities.show-ammo .e-ammo { display: block; }
+    .e-group { font-size: 8px; color: #777; display: none; text-transform: uppercase; }
+    #radar-entities.show-group .e-group { display: block; }
+    .entity-model { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); font-size: 14px; display: none; filter: drop-shadow(0 0 5px rgba(0,0,0,1)); }
+    #radar-entities.show-model .entity-model { display: block; }
+    .entity-hp-bar { position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 24px; height: 3px; background: rgba(255,255,255,0.1); border-radius: 1px; overflow: hidden; display: none; }
+    #radar-entities.show-hp .entity-hp-bar { display: block; }
+    .hp-fill { height: 100%; background: #22c55e; box-shadow: 0 0 5px #22c55e; }
+
+    .gateway-step { display: none; }
+
+    /* Cheat Menu Panel */
+    .cheat-panel-section { padding: 4rem 2rem; display: flex; justify-content: center; }
+    .cheat-menu {
+      width: 340px;
+      background: #2a2024;
+      border: 1px solid #3d2e33;
+      border-radius: 4px;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      font-size: 11px;
+      color: #ccc;
+      user-select: none;
+      position: relative;
+      overflow: visible;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+    .cm-section { border-bottom: 1px solid #3d2e33; }
+    .cm-section.collapsed .cm-body { display: none; }
+    .cm-section.collapsed .cm-header svg:first-child { transform: rotate(-90deg); }
+    .cm-header {
+      padding: 6px 10px;
+      background: #362a2e;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 11px;
+      color: #ddd;
+      border-bottom: 1px solid #3d2e33;
+    }
+    .cm-header:hover { background: #3e3236; }
+    .cm-header svg:first-child { transition: transform 0.15s; color: #999; }
+    .cm-sub .cm-header { padding-left: 20px; font-size: 10.5px; background: #30262a; }
+    .cm-body { padding: 4px 0; }
+    .cm-row { display: flex; padding: 4px 10px; align-items: center; flex-wrap: wrap; }
+    .cm-btn {
+      padding: 4px 10px;
+      border-radius: 3px;
+      border: 1px solid #555;
+      background: #3a3a3a;
+      color: #ccc;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s;
+    }
+    .cm-btn:hover { background: #4a4a4a; color: #fff; }
+    .cm-btn-green { background: #2d5a3a; border-color: #3a7a4a; color: #8f8; }
+    .cm-btn-green:hover { background: #3a7a4a; }
+    .cm-color-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px 5px 28px;
+      border-bottom: 1px solid #2e2428;
+    }
+    .cm-color-row:last-child { border-bottom: none; }
+    .cm-label {
+      font-size: 10px;
+      color: #888;
+      font-family: 'Consolas', monospace;
+      min-width: 38px;
+    }
+    .cm-label span { color: #ccc; }
+    .cm-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
+      border: 1px solid #555;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .cm-swatch:hover { transform: scale(1.2); box-shadow: 0 0 10px rgba(255,255,255,0.2); }
+    .cm-eye-btn {
+      background: none;
+      border: none;
+      color: #555;
+      cursor: pointer;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      transition: color 0.15s;
+    }
+    .cm-eye-btn.active { color: #ccc; }
+    .cm-eye-btn:hover { color: #fff; }
+
+    /* Color Picker */
+    .cm-picker-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 50;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100%;
+    }
+    .cm-picker {
+      background: #2a2024;
+      border: 1px solid #4a3a40;
+      border-radius: 4px;
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      width: 310px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+    }
+    .cm-picker canvas { border-radius: 3px; cursor: crosshair; display: block; }
+    .cm-picker-sidebar { display: flex; gap: 10px; }
+    .cm-picker-label { font-size: 9px; color: #888; text-transform: uppercase; margin-bottom: 2px; letter-spacing: 0.08em; }
+    .cm-picker-preview { width: 50px; height: 28px; border-radius: 3px; border: 1px solid #555; margin-bottom: 6px; }
+    .cm-picker-footer { width: 100%; }
+    .cm-picker-vals {
+      display: flex;
+      gap: 8px;
+      font-family: 'Consolas', monospace;
+      font-size: 10px;
+      color: #888;
+      padding: 5px 0;
+    }
+    .cm-picker-vals b { color: #ccc; margin-left: 2px; }
+    .cm-picker-hex { font-family: 'Consolas', monospace; font-size: 10px; color: #999; padding: 3px 0; }
+
+    /* EFT Waiting Modal */
+    .cm-eft-modal {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 60;
+      background: rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100%;
+    }
+    .cm-eft-box {
+      background: #2a2024;
+      border: 1px solid #4a3a40;
+      border-radius: 4px;
+      width: 260px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+    }
+    .cm-eft-header {
+      padding: 6px 10px;
+      background: #362a2e;
+      border-bottom: 1px solid #4a3a40;
+      font-weight: 700;
+      font-size: 11px;
+      color: #8cf;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cm-eft-header svg { color: #8cf; }
+    .cm-eft-body {
+      padding: 14px;
+      font-size: 11px;
+      color: #aaa;
+      border-bottom: 3px solid #662222;
+    }
+    .dot-anim { display: inline-block; animation: dotPulse 1.4s infinite steps(4, end); width: 1.2em; text-align: left; }
+    @keyframes dotPulse {
+      0% { content: ''; }
+      25% { content: '.'; }
+      50% { content: '..'; }
+      75% { content: '...'; }
+    }
+    .dot-anim::after { content: '...'; animation: dotCycle 1.4s infinite; }
+    @keyframes dotCycle {
+      0% { content: ''; }
+      25% { content: '.'; }
+      50% { content: '..'; }
+      75%, 100% { content: '...'; }
+    }
+    .gateway-step.active { display: block; animation: fadeUp 0.35s ease both; }
+    @keyframes ping-slow {
+      0% { transform: scale(1); opacity: 0.28; }
+      70%, 100% { transform: scale(1.65); opacity: 0; }
+    }
+    .animate-ping-slow { animation: ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite; }
+
+    @media (max-width: 640px) {
+      .crypto-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .gateway-body { padding: 1.25rem; }
+    }
+
+    @media (max-width: 600px) {
+      .notification-stack { right: 1rem; left: 1rem; }
+      .notification-toast { width: auto; }
+    }
+    .lang-switch { display: flex; align-items: center; gap: 0.1rem; margin-left: 0.75rem; }
+    .lang-switch button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #555;
+      padding: 0.3rem 0.5rem;
+      border-radius: 4px;
+      transition: color 0.2s, opacity 0.2s;
+      opacity: 0.35;
+    }
+    .lang-switch button.active, .lang-switch button:hover { color: #aaa; opacity: 1; }
+    .sep { color: #2a2a2a; font-size: 0.7rem; }
+    .scroll-top {
+      position: fixed;
+      bottom: 2rem;
+      left: 2rem;
+      width: 48px; height: 48px;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s, transform 0.2s, background 0.2s;
+    }
+    .scroll-top.visible { opacity: 1; pointer-events: all; }
+    .scroll-top:hover { background: #222; transform: translateY(-3px); }
+    .scroll-top svg { width: 20px; height: 20px; stroke: #888; }
+    footer { text-align: center; padding: 2rem; color: #222; font-size: 0.7rem; letter-spacing: 0.2em; }
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+      transform: scale(0);
+      animation: ripple 0.5s ease-out;
+      pointer-events: none;
+    }
+    @keyframes ripple { to { transform: scale(2.6); opacity: 0; } }
+
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-logo { font-size: 0.9rem; }
+      .nav-links { gap: 0.3rem; }
+      .nav-links a { font-size: 0.65rem; padding: 0.4rem 0.8rem; }
+      .btn-account { width: 30px; height: 30px; }
+      .lang-switch button { font-size: 0.65rem; padding: 0.25rem 0.35rem; }
+      .hero h1 { font-size: 4rem; }
+      .hero-label { font-size: 0.6rem; }
+      .hero-badge { font-size: 0.6rem; padding: 0.35rem 0.9rem; }
+      .btn-buy { padding: 0.85rem 2.5rem; font-size: 0.75rem; }
+      .scroll-arrow { bottom: 5rem; }
+      .feature-section { padding: 3rem 1rem 2rem; }
+      .feature-screenshot { height: 280px; }
+      .feature-info { padding: 1.5rem; grid-template-columns: 1fr; gap: 1.5rem; }
+      .reviews-section { padding: 2rem 1rem 3.5rem; }
+      .reviews-shell { grid-template-columns: 1fr; gap: 1.5rem; }
+      .reviews-window { max-height: 420px; }
+      .portal-section { padding: 2rem 1rem 3.5rem; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .portal-layout { grid-template-columns: 1fr; }
+      .pricing { padding: 3rem 1rem 5rem; }
+      #pricing .flare-border-container { max-width: 340px; margin: 0 auto; }
+      #pricing .cards { grid-template-columns: 1fr; gap: 1.5rem; justify-items: center; }
+      #pricing .flare-border-container { max-width: 340px; }
+      .scroll-top { bottom: 1.5rem; left: 1.5rem; width: 44px; height: 44px; }
+      footer { font-size: 0.65rem; padding: 1.5rem 1rem; }
+    }
+    @media (max-width: 480px) {
+      nav { padding: 0.9rem 1rem; }
+      .nav-links a:not(.btn-account) { display: none; }
+      .hero h1 { font-size: 3rem; }
+      .hero-label { font-size: 0.55rem; }
+      .hero-badge { font-size: 0.55rem; padding: 0.3rem 0.8rem; letter-spacing: 0.1em; }
+      .btn-buy { padding: 0.75rem 2rem; font-size: 0.7rem; }
+      .feature-screenshot { height: 220px; }
+      .price { font-size: 2.5rem; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .auth-footer { flex-direction: column; align-items: stretch; }
+    }
+
+    /* Global violet theme override */
+    :root {
+      --accent: #7a5def;
+      --accent-strong: #542fea;
+      --bg-1: #171e29;
+      --bg-2: #1c2635;
+      --bg-3: #212428;
+    }
+
+    body { background: var(--bg-1) !important; }
+    .bg-gradient-layer {
+      background:
+        radial-gradient(ellipse at 50% 40%, rgba(122,93,239,0.24) 0%, rgba(84,47,234,0.08) 34%, rgba(23,30,41,1) 74%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2)) !important;
+    }
+    nav, .auth-box, .gateway-box, #payment-modal-box, #info-modal-box,
+    .feature-block, .reviews-panel, .portal-card, .stat-card, .notification-panel,
+    .flare-inner, .update-item, .reviews-panel.bg-gray-900\/50 {
+      background: rgba(28,38,53,0.88) !important;
+      border-color: rgba(122,93,239,0.22) !important;
+    }
+    .hero-label, .pricing-eyebrow, .feature-item .tag, .stat-label,
+    .portal-card-header h3, .reviews-panel h3, .duration, .screen-label,
+    .lang-switch button.active, .lang-switch button:hover {
+      color: var(--accent) !important;
+    }
+    .nav-logo, .pricing-title, .reviews-copy h2, .portal-heading h2,
+    .hero h1, .price, .stat-value { text-shadow: 0 0 34px rgba(122,93,239,0.22) !important; }
+    .btn-buy, .btn-signup, .payment-btn.bg-white, .notification-cta,
+    .gateway-body button.bg-white, #gatewayConfirm:not(:disabled) {
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong)) !important;
+      color: #fff !important;
+      border-color: var(--accent-strong) !important;
+      box-shadow: 0 0 30px rgba(122,93,239,0.22) !important;
+    }
+    .btn-buy:hover, .btn-signup:hover, .payment-btn.bg-white:hover,
+    .notification-cta:hover, .gateway-body button.bg-white:hover {
+      background: linear-gradient(135deg, var(--accent-strong), var(--accent)) !important;
+      box-shadow: 0 0 42px rgba(122,93,239,0.36) !important;
+    }
+    .btn-login, .btn-account, .modal-btn, .carousel-controls button,
+    .period-toggle, .pricing-info, .payment-btn, .gateway-close,
+    .deposit-address button, .scroll-top, .auth-close {
+      background: rgba(33,36,40,0.72) !important;
+      border-color: rgba(122,93,239,0.22) !important;
+      color: #b8abff !important;
+    }
+    .period-btn.active, .btn-card:hover, .period-btn:hover:not(.active),
+    .modal-btn:hover, .carousel-controls button:hover, .deposit-address button:hover,
+    .scroll-top:hover, .auth-close:hover {
+      background: rgba(122,93,239,0.16) !important;
+      color: #fff !important;
+      border-color: rgba(122,93,239,0.45) !important;
+    }
+    .hero-badge, .captcha-box, .auth-input, .gateway-input, .deposit-box,
+    .deposit-address code, .media-frame, .feature-screenshot {
+      background: rgba(23,30,41,0.86) !important;
+      border-color: rgba(122,93,239,0.18) !important;
+    }
+    .gateway-head .bg-green-500, .terms-check:checked,
+    .crypto-option.selected .crypto-coin {
+      background: var(--accent) !important;
+      border-color: var(--accent) !important;
+    }
+    .hero-badge .status-dot, .hero-badge .status-dot::after {
+      background: #22c55e !important;
+      border-color: #22c55e !important;
+    }
+    .hero-badge .operational {
+      color: #22c55e !important;
+    }
+    .review-stars {
+      color: #facc15 !important;
+    }
+    .discord-icon, .notification-cta svg,
+    .text-\[\#5865F2\], .text-green-400, .text-green-500,
+    .text-blue-400, .text-yellow-400, .text-purple-400, .text-red-400 { color: var(--accent) !important; }
+    .bg-\[\#5865F2\], .bg-green-500, .bg-green-500\/10,
+    .bg-blue-600\/10, .bg-yellow-500\/10, .bg-purple-600\/10,
+    .bg-red-600\/20 {
+      background-color: rgba(122,93,239,0.16) !important;
+    }
+    .border-green-500\/30, .border-green-500, .ring-green-500\/50,
+    .border-white\/10, .border-white\/5 {
+      border-color: rgba(122,93,239,0.22) !important;
+    }
+    .shadow-\[0_0_8px_\#00ff94\], .shadow-\[0_0_18px_rgba\(88\,101\,242\,0\.3\)\],
+    .shadow-\[0_0_20px_rgba\(88\,101\,242\,0\.3\)\] {
+      box-shadow: 0 0 18px rgba(122,93,239,0.38) !important;
+    }
+    .flare-border-container { --flare-color: rgba(122,93,239,1) !important; }
+    .flare-border-container::before {
+      background: conic-gradient(from 0deg, transparent 38%, var(--accent) 50%, transparent 62%) !important;
+    }
+    .reviews-fade-top { background: linear-gradient(to bottom, rgba(28,38,53,0.96), rgba(28,38,53,0)) !important; }
+    .reviews-fade-bottom { background: linear-gradient(to top, rgba(28,38,53,0.96), rgba(28,38,53,0)) !important; }
+    .terms-strip::before, .deposit-box::before {
+      background: linear-gradient(90deg, transparent, var(--accent), transparent) !important;
+    }
+    .crypto-option.selected {
+      border-color: rgba(122,93,239,0.65) !important;
+      background: rgba(122,93,239,0.12) !important;
+      box-shadow: 0 0 28px rgba(122,93,239,0.18) !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-gradient-layer"></div>
+  <canvas id="bg" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none; mix-blend-mode: screen;"></canvas>
+
+  <!-- Notification Stack -->
+  <div class="notification-stack" id="notificationStack">
+
+    <!-- Toast 1: Subscriptions -->
+    <div class="notification-toast" id="notificationToast" data-toast="subs">
+      <div class="notification-panel">
+        <button class="notification-close" onclick="dismissNotification('subs')" aria-label="Close">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+        <div class="notification-row">
+          <div class="notification-icon">9</div>
+          <div>
+            <h3 class="notification-title">Subscriptions Available</h3>
+            <p class="notification-text">Unlock the entire arsenal for a flat rate. Flexible billing cycles.</p>
+            <a href="https://www.google.com" target="_blank" rel="noopener" class="notification-cta">
+              View Plans
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast 2: Promo Code with Timer -->
+    <div class="notification-toast" id="notificationPromo" data-toast="promo">
+      <div class="notification-panel notification-promo">
+        <button class="notification-close" onclick="dismissNotification('promo')" aria-label="Close">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+        <div class="notification-row">
+          <div class="notification-icon promo-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+          </div>
+          <div>
+            <h3 class="notification-title">Wait — don't leave empty-handed</h3>
+            <p class="notification-text">Here's <span style="color:#ff5555;font-weight:800;">10% off</span> your first order. Use this code at checkout:</p>
+            <div class="promo-code-box" onclick="copyPromoCode(this)" title="Click to copy">
+              <span class="promo-code">#stayundetected</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+            </div>
+            <div class="promo-timer">
+              <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              Expires in <span id="promoTimer">12:00:00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast 3: Banned/Unban -->
+    <div class="notification-toast" id="notificationBan" data-toast="ban">
+      <div class="notification-panel">
+        <button class="notification-close" onclick="dismissNotification('ban')" aria-label="Close">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+        <div class="notification-row">
+          <div class="notification-icon ban-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+          </div>
+          <div>
+            <h3 class="notification-title">Have you ever been banned from a game?</h3>
+            <p class="notification-text">We have the solution. <span style="color:#fff;font-weight:700;">1-click clean</span> and unban from any game of your wish.</p>
+            <a href="https://www.google.com" target="_blank" rel="noopener" class="notification-cta">
+              Get Unbanned
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <nav style="display:none;">
+    <a href="#top" class="nav-logo">9INE</a>
+    <div class="nav-links" id="navLinks">
+      <a href="#loginModal" class="btn-login" onclick="openAuthModal('login'); return false;" data-i18n="nav.login">Login</a>
+      <a href="#registerModal" class="btn-signup" onclick="openAuthModal('register'); return false;" data-i18n="nav.signup">Sign Up</a>
+      <a href="#account" class="btn-account" id="btnAccount" title="My Account">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="7" r="4" stroke="#888" stroke-width="1.8"></circle>
+          <path d="M5 20c0-3.866 3.134-7 7-7s7 3.134 7 7" stroke="#888" stroke-width="1.8" stroke-linecap="round"></path>
+        </svg>
+      </a>
+      <div class="lang-switch">
+        <button id="btn-en" onclick="setLang('en')">EN</button>
+        <span class="sep">/</span>
+        <button id="btn-ru" onclick="setLang('ru')">RU</button>
+      </div>
+    </div>
+  </nav>
+
+  <form autocomplete="off" method="POST" action="login?b=index.php" id="loginModal" class="auth-modal" onclick="closeAuthModal(event, 'login')">
+    <div class="auth-box" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle" onclick="event.stopPropagation()">
+      <div class="auth-header">
+        <h3 id="loginModalTitle">Login</h3>
+        <button type="button" class="auth-close" onclick="closeAuthModalDirect('login')" aria-label="Close">x</button>
+      </div>
+      <div class="auth-body">
+        <b>[INFO]</b><br>
+        We advise you to use Incognito mode before logging in.<br>
+        Use the key combination below to enter incognito mode.
+        <hr>
+        <b>[KEYS]</b>
+        <ul>
+          <li><code>CTRL + SHIFT + N</code> (Chrome)</li>
+          <li><code>CTRL + SHIFT + P</code> (Firefox)</li>
+          <li><code>CTRL + SHIFT + P</code> (Edge)</li>
+        </ul>
+        <hr>
+        <input type="text" class="auth-input" placeholder="Username" name="username" value="" required>
+        <input type="password" class="auth-input" placeholder="Password" name="password" value="" required>
+        <hr>
+        Forgot your password? Click <a href="#forgot" class="text-[#ccc] underline">here</a> to reset your password.
+        <input type="hidden" name="token" value="8214647568baa3a8a2c865be275e08b6a05a3267b02bfec35c8bf5325e6297ea">
+      </div>
+      <div class="auth-footer">
+        <input type="submit" class="modal-btn" name="login" value="Login">
+        <button type="button" class="modal-btn" onclick="closeAuthModalDirect('login')">Close</button>
+      </div>
+    </div>
+  </form>
+
+  <form method="POST" autocomplete="off" action="register?b=index.php" id="registerModal" class="auth-modal" onclick="closeAuthModal(event, 'register')">
+    <div class="auth-box" role="dialog" aria-modal="true" aria-labelledby="registerModalTitle" onclick="event.stopPropagation()">
+      <div class="auth-header">
+        <h3 id="registerModalTitle">Register</h3>
+        <button type="button" class="auth-close" onclick="closeAuthModalDirect('register')" aria-label="Close">x</button>
+      </div>
+      <div class="auth-body">
+        <b>[INFO]</b><br>
+        We advise you to use Incognito mode before registering.<br>
+        Use the key combination below to enter incognito mode.
+        <hr>
+        <b>[KEYS]</b>
+        <ul>
+          <li><code>CTRL + SHIFT + N</code> (Chrome)</li>
+          <li><code>CTRL + SHIFT + P</code> (Firefox)</li>
+          <li><code>CTRL + SHIFT + P</code> (Edge)</li>
+        </ul>
+        <hr>
+        <input type="text" class="auth-input" placeholder="Username" name="username" value="" required>
+        <input type="email" class="auth-input" placeholder="E-Mail" name="email" value="" required>
+        <input type="password" class="auth-input" placeholder="Password" name="password" value="" required>
+        <input type="password" class="auth-input" placeholder="Repeat password" name="r_password" value="" required>
+        <input type="text" class="auth-input" placeholder="Referral Code (optional)" name="r_referred" value="">
+        <hr>
+        <div class="captcha-box">reCAPTCHA placeholder</div>
+        <input type="hidden" name="token" value="8214647568baa3a8a2c865be275e08b6a05a3267b02bfec35c8bf5325e6297ea">
+      </div>
+      <div class="auth-footer">
+        <input type="submit" class="modal-btn" name="register" value="Register">
+        <button type="button" class="modal-btn" onclick="closeAuthModalDirect('register')">Close</button>
+      </div>
+    </div>
+  </form>
+
+  <section class="hero" id="top">
+    <div class="hero-3d-bg">
+      <spline-viewer url="https://prod.spline.design/QAEJYiVHbyAcdR7N/scene.splinecode" background="transparent"></spline-viewer>
+    </div>
+    <script type="module">
+      (function(){
+        const o=document.querySelector("spline-viewer");
+        if(!o)return;
+        const removeSplineBranding = () => {
+          if (!o.shadowRoot) return;
+          o.shadowRoot.querySelectorAll('#logo, [id*=logo], a[href*=spline], [class*=logo]').forEach((el) => el.remove());
+          o.shadowRoot.querySelectorAll('*').forEach((el) => {
+            if ((el.textContent || '').toLowerCase().includes('built with spline')) el.remove();
+          });
+        };
+        const t=new MutationObserver(removeSplineBranding);
+        t.observe(o,{childList:!0,subtree:!0});
+        setInterval(removeSplineBranding, 500);
+        removeSplineBranding();
+      })();
+    </script>
+    
+    <div class="hero-content" style="display: flex; flex-direction: column; align-items: flex-start; max-width: 50%; z-index: 5;">
+      <div class="hero-label fade-up delay-1" data-i18n="hero.label">Game Software</div>
+      <h1 class="fade-up delay-2" style="font-size: 6rem; line-height: 1;">9INE</h1>
+      <div class="hero-badge fade-up delay-3">
+        <span class="status-dot"></span>
+        <span style="color: #666;">Status: <span class="operational">Operational</span></span>
+      </div>
+      <button class="btn-buy fade-up delay-4" onclick="document.querySelector('.pricing').scrollIntoView({ behavior: 'smooth' })">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M5 3h14a1 1 0 0 1 1 1v1H4V4a1 1 0 0 1 1-1zm15 4H4l1 13h14l1-13zm-8 2a1 1 0 0 1 1 1v4a1 1 0 0 1-2 0V10a1 1 0 0 1 1-1z"></path></svg>
+        <span data-i18n="hero.buy">Buy Now</span>
+      </button>
+
+      <!-- Discord Community Card -->
+      <a href="https://discord.gg/XtXjKEGpCc" target="_blank" rel="noopener noreferrer" 
+         class="fade-up delay-4 flex flex-col gap-3 p-6 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#5865F2]/40 transition-all group no-underline w-[320px]"
+         style="margin-top: 4rem;">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-[#5865F2] flex items-center justify-center text-white shadow-[0_0_18px_rgba(88,101,242,0.3)] flex-shrink-0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.086 2.157 2.419 0 1.334-.956 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.086 2.157 2.419 0 1.334-.946 2.419-2.157 2.419z"></path>
+            </svg>
+          </div>
+          <div>
+            <h4 class="text-white font-bold text-sm leading-tight">Link your Discord</h4>
+            <p class="text-gray-500 font-mono text-[10px]">Community & Exclusive Perks</p>
+          </div>
+        </div>
+        
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center gap-2 text-[11px] font-mono text-gray-400 group-hover:text-gray-200 transition-colors">
+            <div class="w-4 h-4 rounded-full bg-green-500/10 border border-green-500/30 flex items-center justify-center text-[9px] text-green-400 flex-shrink-0">✔</div>
+            Exclusive Role
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-mono text-gray-400 group-hover:text-gray-200 transition-colors">
+            <div class="w-4 h-4 rounded-full bg-green-500/10 border border-green-500/30 flex items-center justify-center text-[9px] text-green-400 flex-shrink-0">✔</div>
+            Discounts
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-mono text-gray-400 group-hover:text-gray-200 transition-colors">
+            <div class="w-4 h-4 rounded-full bg-green-500/10 border border-green-500/30 flex items-center justify-center text-[9px] text-green-400 flex-shrink-0">✔</div>
+            News & Updates
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 text-[#5865F2] font-mono text-[10px] font-black uppercase tracking-widest pt-1">
+          Join Community 
+          <svg class="transform group-hover:translate-x-1 transition-transform flex-shrink-0" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"></path>
+            <path d="m12 5 7 7-7 7"></path>
+          </svg>
+        </div>
+      </a>
+    </div>
+
+    <div class="scroll-arrow fade-up delay-4" onclick="document.querySelector('.feature-section').scrollIntoView({ behavior: 'smooth' });" style="left: 10%; bottom: 4rem;">v</div>
+  </section>
+
+  <section class="portal-section reveal" id="portal">
+    <div class="portal-container container-fluid">
+      <div class="portal-heading">
+        <h2>Client Portal</h2>
+        <p>Converted from the dashboard block you sent: login and register modals, user counters, updates, media carousel, and support contacts are now styled to match the 9INE page.</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Users (total)</div>
+            <div class="stat-value" id="totalUsers">1430</div>
+          </div>
+          <svg class="stat-icon" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Users (online last 24h)</div>
+            <div class="stat-value" id="last24hUsers">10</div>
+          </div>
+          <svg class="stat-icon" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Tokens</div>
+            <div class="stat-value">2808</div>
+          </div>
+          <svg class="stat-icon" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M8 13h8"></path><path d="M8 17h8"></path><path d="M8 9h2"></path></svg>
+        </div>
+      </div>
+
+      <div class="portal-layout">
+        <div class="portal-card">
+          <div class="portal-card-header"><h3>Updates</h3></div>
+          <div class="portal-card-body" id="updatesAccordion">
+            <div class="update-item open">
+              <button class="update-toggle" type="button"><span>DLX 1.4.9 (BUILD 24)</span><span>+</span></button>
+              <div class="update-body">
+                - Windows 11 support (22621 tested)<br>
+                - Minor improvements (ty @kseny)
+                <hr>
+                <small>Posted on 2024-05-06 19:48:41</small>
+              </div>
+            </div>
+            <div class="update-item">
+              <button class="update-toggle" type="button"><span>DLX 1.4.8 (BUILD 23)</span><span>+</span></button>
+              <div class="update-body">
+                [CHANGES]<br>
+                - Improved the cleanup mechanism.<br>
+                - Other minor improvements.
+                <hr>
+                <small>Posted on 2021-01-29 19:00:20</small>
+              </div>
+            </div>
+            <div class="update-item">
+              <button class="update-toggle" type="button"><span>DLX 1.4.6 (BUILD 21)</span><span>+</span></button>
+              <div class="update-body">
+                [NEW]<br>
+                - Added disable weapon removal in Allow C-Bug.<br><br>
+                [PREMIUM]<br>
+                - SAMPCAC Emulator added. (0.9 and 0.10)<br><br>
+                [FIXES / CHANGES]<br>
+                - Fixed some issues related to the GPCI unbanner.<br>
+                - Fixed leftover strings and auto chat response spam.<br>
+                - Removed some useless bones from aimbot.<br>
+                - Other minor fixes and improvements.
+                <hr>
+                <small>Posted on 2021-01-22 20:00:32</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="portal-side">
+          <div class="portal-card mb-5">
+            <div class="portal-card-header"><h3>Media</h3></div>
+            <div class="media-frame">
+              <iframe id="mediaFrame" src="https://www.youtube.com/embed/RIpFnvcF2uw" title="9INE media preview" allowfullscreen></iframe>
+            </div>
+            <div class="media-caption" id="mediaCaption">PROJECTDELUXE | PREVIEW</div>
+            <div class="carousel-controls">
+              <button type="button" onclick="changeMedia(-1)">Previous</button>
+              <button type="button" onclick="changeMedia(1)">Next</button>
+            </div>
+          </div>
+
+          <div class="portal-card">
+            <div class="portal-card-header"><h3>Support</h3></div>
+            <div class="portal-card-body">
+              <table class="support-table">
+                <thead>
+                  <tr><th>Language(s)</th><th>Username</th><th>Platform</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>RO / EN</td><td>Rares.#8405</td><td><svg class="discord-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.086 2.157 2.419 0 1.334-.956 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.086 2.157 2.419 0 1.334-.946 2.419-2.157 2.419z"></path></svg></td></tr>
+                  <tr><td>RO / EN</td><td>Mihai#0855</td><td><svg class="discord-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.086 2.157 2.419 0 1.334-.956 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.086 2.157 2.419 0 1.334-.946 2.419-2.157 2.419z"></path></svg></td></tr>
+                  <tr><td>RO / EN</td><td>motanescu#9076</td><td><svg class="discord-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.086 2.157 2.419 0 1.334-.956 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.086 2.157 2.419 0 1.334-.946 2.419-2.157 2.419z"></path></svg></td></tr>
+                  <tr><td>RO / EN</td><td>Ramsy75#0172</td><td><svg class="discord-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.086 2.157 2.419 0 1.334-.956 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.086 2.157 2.419 0 1.334-.946 2.419-2.157 2.419z"></path></svg></td></tr>
+                  <tr><td>RO / EN</td><td>innebunesc.</td><td><svg class="discord-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.086 2.157 2.419 0 1.334-.956 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.086 2.157 2.419 0 1.334-.946 2.419-2.157 2.419z"></path></svg></td></tr>
+                  <tr><td>RO / EN</td><td>SPEAK#9626</td><td><svg class="discord-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.086 2.157 2.419 0 1.334-.956 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.086 2.157 2.419 0 1.334-.946 2.419-2.157 2.419z"></path></svg></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+     </div>
+   </section>
+
+
+
+   <section class="feature-section reveal">
+    <div class="feature-block">
+      <div class="feature-screenshot">
+        <div class="screen-label" data-i18n="feat.preview">9INE - live preview</div>
+      </div>
+      <div class="feature-info">
+        <div class="feature-item">
+          <div class="tag" data-i18n="feat.tag1">Aimbot</div>
+          <div class="name" data-i18n="feat.name1">Advanced Aim Assist</div>
+          <div class="desc" data-i18n="feat.desc1">Smooth and silent aim with customizable FOV, bone targeting, target assist, and super smooth mode.</div>
+        </div>
+        <div class="feature-item">
+          <div class="tag" data-i18n="feat.tag2">Silent Aim</div>
+          <div class="name" data-i18n="feat.name2">Undetectable Silent</div>
+          <div class="desc" data-i18n="feat.desc2">Adjustable chance, wall shot capability, sync rotation, and local bullet synchronization.</div>
+        </div>
+        <div class="feature-item">
+          <div class="tag" data-i18n="feat.tag3">Trigger Bot</div>
+          <div class="name" data-i18n="feat.name3">Smart Trigger</div>
+          <div class="desc" data-i18n="feat.desc3">Automatic shooting with customizable delay, filtering, and per-weapon configuration.</div>
+        </div>
+        <div class="feature-item">
+          <div class="tag" data-i18n="feat.tag4">ESP</div>
+          <div class="name" data-i18n="feat.name4">Full Visual ESP</div>
+          <div class="desc" data-i18n="feat.desc4">Boxes, skeletons, tracers, health bars, distance tags, and weapon info.</div>
+        </div>
+        <div class="feature-item">
+          <div class="tag" data-i18n="feat.tag5">Radar</div>
+          <div class="name" data-i18n="feat.name5">ESP Radar</div>
+          <div class="desc" data-i18n="feat.desc5">Minimap radar with player positions, range control, and team filtering.</div>
+        </div>
+        <div class="feature-item">
+          <div class="tag" data-i18n="feat.tag6">Cloud Configs</div>
+          <div class="name" data-i18n="feat.name6">Cloud Storage</div>
+          <div class="desc" data-i18n="feat.desc6">Save configs to cloud, share with friends, and keep 5 slots per account.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="radar-section reveal" id="radar-container">
+    <div class="radar-shell">
+      <div class="radar-header">
+        <div class="radar-eyebrow">Tactical Overview</div>
+        <h2 class="radar-title">Cloud Radar V2</h2>
+        <div class="radar-controls-bar">
+          <button class="radar-btn-toggle" onclick="toggleRadarSettings()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            Settings
+          </button>
+          <div class="radar-status"><span class="radar-dot"></span>LIVE: Customs</div>
+        </div>
+      </div>
+      <div class="radar-main">
+        <div class="radar-map-container" id="radarMapContainer">
+          <img src="https://i.imgur.com/WpnDqTT.png" class="radar-map-img" alt="Customs Map">
+          <div id="radar-entities"></div>
+        </div>
+        <div class="radar-settings-panel" id="radarSettings">
+          <div class="settings-grid">
+            <div class="settings-group"><h4>Visuals</h4><label><input type="checkbox" checked onchange="updateRadarEntityStyles('hp', this.checked)"> HP BARS</label><label><input type="checkbox" checked onchange="updateRadarEntityStyles('fov', this.checked)"> FOV CONE</label><label><input type="checkbox" checked onchange="updateRadarEntityStyles('labels', this.checked)"> LABELS</label></div>
+            <div class="settings-group"><h4>Player Info</h4><label><input type="checkbox" checked onchange="updateRadarEntityStyles('names', this.checked)"> NAMES</label><label><input type="checkbox" checked onchange="updateRadarEntityStyles('weapon', this.checked)"> WEAPON</label><label><input type="checkbox" checked onchange="updateRadarEntityStyles('ammo', this.checked)"> AMMO</label></div>
+            <div class="settings-group"><h4>Filter Group</h4><label><input type="checkbox" checked onchange="toggleRadarGroup('PMC', this.checked)"> PMC</label><label><input type="checkbox" checked onchange="toggleRadarGroup('SCAV', this.checked)"> SCAV</label><label><input type="checkbox" checked onchange="toggleRadarGroup('BOSS', this.checked)"> BOSS</label><label><input type="checkbox" checked onchange="toggleRadarGroup('RAIDERS', this.checked)"> RAIDERS</label></div>
+            <div class="settings-group"><h4>Render</h4><label><input type="checkbox" checked onchange="updateRadarEntityStyles('group', this.checked)"> GROUP</label><label><input type="checkbox" checked onchange="updateRadarEntityStyles('model', this.checked)"> MODEL</label></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reviews-section reveal" id="reviews">
+    <div class="reviews-shell">
+      <div class="reviews-copy">
+        <h2 data-i18n="reviews.title">Recent Reviews</h2>
+        <p data-i18n="reviews.copy">A live-style vertical feed was added here with a seamless loop, soft fades, hover pause, and the same dark visual language as the rest of the page.</p>
+      </div>
+      <div class="reviews-panel bg-gray-900/50 rounded-lg p-4 border border-gray-800 relative overflow-hidden">
+        <h3 class="text-sm font-bold mb-4 uppercase text-gray-400" data-i18n="reviews.panel">Recent Reviews</h3>
+        <div class="reviews-fade-top"></div>
+        <div class="reviews-fade-bottom"></div>
+        <div class="reviews-window max-h-[500px] overflow-hidden relative">
+          <div class="reviews-track animate-scroll-reviews space-y-4" id="reviewsTrack"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+  <section class="pricing reveal" id="pricing">
+    <div class="reviews-shell" style="align-items: flex-start; margin-bottom: 3rem;">
+      <div class="reviews-copy">
+        <h2>Choose Your Tier</h2>
+        <p>Unlock the full potential of the 9INE arsenal with our subscription plans. Flexible access. Maximum power.</p>
+        <button onclick="openInfoModal()" class="pricing-info" style="margin-top: 1.5rem; width: auto; padding: 0.5rem 1rem; border-radius: 999px; display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #ccc; cursor: pointer; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 16v-4"></path>
+            <path d="M12 8h.01"></path>
+          </svg>
+          Plan Details
+        </button>
+      </div>
+
+      <div class="flex justify-end items-end h-full">
+        <div class="period-toggle">
+          <button id="btn-monthly" onclick="toggleDuration('monthly')" class="period-btn active">Monthly</button>
+          <button id="btn-yearly" onclick="toggleDuration('yearly')" class="period-btn">Yearly</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards w-full max-w-[960px] mx-auto" id="pricingCards">
+        <!-- Card 1 -->
+        <div class="flare-border-container group transition-transform duration-500" style="--flare-color: rgba(59, 130, 246, 1);">
+          <div class="flare-inner p-6 flex flex-col">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r text-white text-[9px] font-bold font-mono px-3 py-0.5 uppercase rounded-full z-10 from-blue-600 to-blue-400 shadow-[0_0_10px_rgba(59,130,246,0.5)]">Starter</div>
+            <div class="flex flex-col items-center text-center mb-5 border-b border-white/10 pb-5">
+              <div class="w-10 h-10 mb-3 rounded-full bg-blue-600/10 flex items-center justify-center text-blue-400 text-lg font-bold">9</div>
+              <h2 class="text-xl font-black font-sans text-white uppercase tracking-widest mb-1">Basic</h2>
+              <p class="text-gray-500 font-mono text-[10px] h-8 mb-4 max-w-[200px] mx-auto leading-tight">Essential tools for custom game assistance and configuration.</p>
+              <div class="flex items-end justify-center gap-1">
+                <span class="text-xs text-gray-400 font-mono mb-1.5">$</span>
+                <span class="text-4xl font-black text-white tracking-tighter leading-none">19.99</span>
+                <span class="text-xs text-gray-500 font-mono mb-1.5">/mo</span>
+              </div>
+            </div>
+            <div class="flex-1">
+              <ul class="space-y-3 font-mono text-xs mb-6">
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                  <span class="text-gray-200">Advanced Aim Assist</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                  <span class="text-gray-200">Full Visual ESP</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                  <span class="text-gray-200">Cloud Storage Access</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                  <span class="text-gray-200">Performance Optimizer</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-gray-600 shrink-0"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                  <span class="text-gray-600">Overlay UI customizer</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-gray-600 shrink-0"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                  <span class="text-gray-600">Secure Backup Encryption</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-gray-600 shrink-0"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                  <span class="text-gray-600">Configuration Packer</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-gray-600 shrink-0"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                  <span class="text-gray-600">Latency Optimizer</span>
+                </li>
+              </ul>
+            </div>
+            <button onclick="handlePlanBuy('basic')" class="w-full py-3 rounded-lg font-bold font-mono text-xs uppercase tracking-widest transition-all duration-300 flex items-center justify-center relative overflow-hidden group/sub hover:-translate-y-0.5 bg-white/5 hover:bg-white text-white hover:text-black border border-white/10 hover:border-white shadow-[0_0_15px_rgba(255,255,255,0.05)]">
+              <div class="absolute inset-0 -translate-x-full group-hover/sub:animate-[shimmer_0.6s_ease-in-out] bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12"></div>
+              <span class="relative z-10">Subscribe</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="flare-border-container group transition-transform duration-500" style="--flare-color: rgba(234, 179, 8, 1);">
+          <div class="flare-inner p-6 flex flex-col">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r text-white text-[9px] font-bold font-mono px-3 py-0.5 uppercase rounded-full z-10 from-yellow-600 to-yellow-400 shadow-[0_0_10px_rgba(234,179,8,0.5)]">Most Popular</div>
+            <div class="flex flex-col items-center text-center mb-5 border-b border-white/10 pb-5">
+              <div class="w-10 h-10 mb-3 rounded-full bg-yellow-500/10 flex items-center justify-center text-yellow-400 text-lg font-bold">9</div>
+              <h2 class="text-xl font-black font-sans text-white uppercase tracking-widest mb-1">Premium</h2>
+              <p class="text-gray-500 font-mono text-[10px] h-8 mb-4 max-w-[200px] mx-auto leading-tight">Advanced remote configuration and background execution.</p>
+              <div class="flex items-end justify-center gap-1">
+                <span class="text-xs text-gray-400 font-mono mb-1.5">$</span>
+                <span class="text-4xl font-black text-white tracking-tighter leading-none">79.99</span>
+                <span class="text-xs text-gray-500 font-mono mb-1.5">/mo</span>
+              </div>
+            </div>
+            <div class="flex-1">
+              <ul class="space-y-3 font-mono text-xs mb-6">
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                  <span class="text-gray-200">Advanced Aim Assist</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                  <span class="text-gray-200">Full Visual ESP</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                  <span class="text-gray-200">Cloud Storage Access</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                  <span class="text-gray-200">Performance Optimizer</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                  <span class="text-gray-200">Overlay UI customizer</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-gray-600 shrink-0"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                  <span class="text-gray-600">Secure Backup Encryption</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-gray-600 shrink-0"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                  <span class="text-gray-600">Configuration Packer</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-gray-600 shrink-0"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                  <span class="text-gray-600">Latency Optimizer</span>
+                </li>
+              </ul>
+            </div>
+            <button onclick="handlePlanBuy('premium')" class="w-full py-3 rounded-lg font-bold font-mono text-xs uppercase tracking-widest transition-all duration-300 flex items-center justify-center relative overflow-hidden group/sub hover:-translate-y-0.5 bg-white/5 hover:bg-white text-white hover:text-black border border-white/10 hover:border-white shadow-[0_0_15px_rgba(255,255,255,0.05)]">
+              <div class="absolute inset-0 -translate-x-full group-hover/sub:animate-[shimmer_0.6s_ease-in-out] bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12"></div>
+              <span class="relative z-10">Subscribe</span>
+            </button>
+          </div>
+        </div>
+
+         <!-- Card 3 -->
+        <div class="flare-border-container group transition-transform duration-500" style="--flare-color: rgba(168, 85, 247, 1);">
+          <div class="flare-inner p-6 flex flex-col">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r text-white text-[9px] font-bold font-mono px-3 py-0.5 uppercase rounded-full z-10 from-purple-600 to-purple-400 shadow-[0_0_10px_rgba(168,85,247,0.5)]">Unlimited</div>
+            <div class="flex flex-col items-center text-center mb-5 border-b border-white/10 pb-5">
+              <div class="w-10 h-10 mb-3 rounded-full bg-purple-600/10 flex items-center justify-center text-purple-400 text-lg font-bold">9</div>
+              <h2 class="text-xl font-black font-sans text-white uppercase tracking-widest mb-1">Goat</h2>
+              <p class="text-gray-500 font-mono text-[10px] h-8 mb-4 max-w-[200px] mx-auto leading-tight">The ultimate enterprise toolkit. Unrestricted access to everything.</p>
+              <div class="flex items-end justify-center gap-1">
+                <span class="text-xs text-gray-400 font-mono mb-1.5">$</span>
+                <span class="text-4xl font-black text-white tracking-tighter leading-none">149.99</span>
+                <span class="text-xs text-gray-500 font-mono mb-1.5">/mo</span>
+              </div>
+            </div>
+            <div class="flex-1">
+              <ul class="space-y-3 font-mono text-xs mb-6">
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                  <span class="text-gray-200">Advanced Aim Assist</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                  <span class="text-gray-200">Full Visual ESP</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                  <span class="text-gray-200">Cloud Storage Access</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                  <span class="text-gray-200">Performance Optimizer</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                  <span class="text-gray-200">Overlay UI customizer</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                  <span class="text-gray-200">Secure Backup Encryption</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                  <span class="text-gray-200">Configuration Packer</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                  <span class="text-gray-200">Latency Optimizer</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                  <span class="text-gray-200">24/7 Private Support</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                  <span class="text-gray-200">Insider Dev Chat</span>
+                </li>
+              </ul>
+            </div>
+            <button onclick="handlePlanBuy('lifetime')" class="w-full py-3 rounded-lg font-bold font-mono text-xs uppercase tracking-widest transition-all duration-300 flex items-center justify-center relative overflow-hidden group/sub hover:-translate-y-0.5 bg-white/5 hover:bg-white text-white hover:text-black border border-white/10 hover:border-white shadow-[0_0_15px_rgba(255,255,255,0.05)]">
+              <div class="absolute inset-0 -translate-x-full group-hover/sub:animate-[shimmer_0.6s_ease-in-out] bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12"></div>
+              <span class="relative z-10">Subscribe</span>
+            </button>
+          </div>
+        </div>
+      </div>
+  </section>
+
+  <div id="payment-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[2000] hidden items-center justify-center opacity-0 transition-opacity duration-300" onclick="closePaymentModal(event)">
+    <div id="payment-modal-box" class="bg-[#0e0e0e] border border-[#1c1c1c] rounded-[20px] p-10 w-full max-w-[420px] m-4 scale-95 transition-transform duration-300" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center mb-8">
+        <div>
+          <div class="text-[0.65rem] tracking-[0.35em] uppercase text-[#555] font-bold mb-1" data-i18n="payment.method">Payment Method</div>
+          <div id="payment-price" class="text-3xl font-black text-white">$0</div>
+        </div>
+        <button onclick="closePaymentModalDirect()" class="bg-[#111] border border-[#1e1e1e] text-[#555] w-9 h-9 rounded-lg flex items-center justify-center hover:bg-[#1a1a1a] hover:text-[#888] transition-colors">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="flex flex-col gap-4">
+        <button class="payment-btn w-full p-5 bg-[#111] border border-[#1e1e1e] rounded-xl text-[#ccc] text-sm font-bold tracking-widest uppercase hover:bg-[#1a1a1a] hover:border-[#2a2a2a] hover:-translate-y-0.5 transition" onclick="selectPayment('funpay')">FunPay</button>
+        <button class="payment-btn w-full p-5 bg-[#111] border border-[#1e1e1e] rounded-xl text-[#ccc] text-sm font-bold tracking-widest uppercase hover:bg-[#1a1a1a] hover:border-[#2a2a2a] hover:-translate-y-0.5 transition" onclick="selectPayment('crystalpay')">CrystalPay</button>
+        <button class="payment-btn w-full p-5 bg-white text-black border border-white rounded-xl text-sm font-black tracking-widest uppercase hover:bg-gray-200 hover:-translate-y-0.5 transition" onclick="selectPayment('online')">Pay Online</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="gateway-modal" class="gateway-modal" onclick="closeGatewayModal(event)">
+    <div class="gateway-box" onclick="event.stopPropagation()">
+      <div class="gateway-head">
+        <div class="flex items-center gap-3 text-white">
+          <div class="w-2 h-2 bg-green-500 rounded-full shadow-[0_0_8px_#00ff94]"></div>
+          <span class="font-mono font-bold tracking-wider text-sm">SECURE_GATEWAY_V4</span>
+        </div>
+        <button class="gateway-close" onclick="closeGatewayModalDirect()" aria-label="Close gateway">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div class="gateway-body">
+        <form id="gateway-auth" class="gateway-step active max-w-md mx-auto space-y-8" onsubmit="submitGatewayAuth(event)">
+          <div class="text-center mb-8">
+            <h2 class="text-2xl font-sans font-bold text-white mb-2">Identification</h2>
+            <p class="text-gray-500 text-sm font-mono">Provide delivery details for encrypted dispatch.</p>
+          </div>
+          <div class="space-y-6">
+            <div class="gateway-field">
+              <label for="gatewayDiscord">Discord ID</label>
+              <input type="text" required class="gateway-input" placeholder="username#0000" id="gatewayDiscord">
+            </div>
+            <div class="gateway-field">
+              <label for="gatewayEmail">Delivery Email</label>
+              <input type="email" required class="gateway-input" placeholder="mail@example.com" id="gatewayEmail">
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-white text-black rounded-lg py-4 font-mono text-sm font-bold uppercase tracking-widest hover:bg-gray-200 transition-transform active:scale-95 flex items-center justify-center gap-2">
+            Proceed to Payment
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+          </button>
+        </form>
+
+        <div id="gateway-pay" class="gateway-step">
+          <button class="text-xs font-mono text-gray-500 hover:text-white flex items-center gap-2 mb-6 transition-colors" onclick="gatewayBackToAuth()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+            RETURN_TO_AUTH
+          </button>
+          <h2 class="text-xl font-sans font-bold text-white mb-6 text-center">Select Payment Protocol</h2>
+          <div class="crypto-grid" id="cryptoGrid"></div>
+          <div id="depositBox" class="deposit-box hidden">
+            <div class="space-y-4">
+              <div class="flex justify-between items-end pb-4 border-b border-white/5 gap-4">
+                <div>
+                  <p class="text-[10px] text-gray-500 font-mono uppercase mb-1">Total Amount Due</p>
+                  <p class="text-2xl font-mono text-white font-bold" id="gatewayAmount">€0.00</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-[10px] text-gray-500 font-mono uppercase mb-1">Network</p>
+                  <p class="text-xs text-white font-mono" id="gatewayNetwork">Bitcoin Network</p>
+                </div>
+              </div>
+              <div>
+                <label class="text-[10px] uppercase text-gray-500 font-mono mb-2 block">Deposit Address</label>
+                <div class="deposit-address">
+                  <code id="gatewayAddress">-</code>
+                  <button onclick="copyGatewayAddress()" title="Copy address">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+                  </button>
+                </div>
+                <p class="text-[10px] text-yellow-500/80 font-mono mt-2 flex items-center gap-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+                  <span id="gatewayWarning">Send only BTC to this address.</span>
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-4">
+            <label class="terms-strip">
+              <div class="relative flex items-start flex-shrink-0">
+                <input type="checkbox" id="gatewayTerms" class="terms-check peer" onchange="updateGatewayConfirm()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="absolute top-[7px] left-[4px] text-black opacity-0 peer-checked:opacity-100 pointer-events-none"><path d="M20 6 9 17l-5-5"></path></svg>
+              </div>
+              <div>
+                <p class="text-xs font-medium transition-colors text-gray-300">I accept the Terms of Service</p>
+                <p class="text-[10px] text-gray-500 font-mono mt-1">Digital goods are non-refundable once delivered.</p>
+              </div>
+            </label>
+            <button id="gatewayConfirm" disabled class="w-full py-4 rounded-lg font-mono text-sm font-bold uppercase tracking-widest transition-all duration-300 bg-white/5 text-gray-600 cursor-not-allowed" onclick="confirmGatewayTransaction()">Confirm Transaction</button>
+          </div>
+        </div>
+
+        <div id="gateway-success" class="gateway-step">
+          <div class="h-full flex flex-col items-center justify-center text-center py-10">
+            <div class="w-20 h-20 bg-green-500/10 rounded-full flex items-center justify-center mb-6 ring-1 ring-green-500/50 relative">
+              <div class="absolute inset-0 rounded-full border border-green-500 opacity-20 animate-ping-slow"></div>
+              <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-green-500"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><path d="m9 11 3 3L22 4"></path></svg>
+            </div>
+            <h3 class="font-sans text-2xl font-bold text-white mb-2">Order Registered</h3>
+            <p class="text-gray-400 font-mono text-xs max-w-xs mx-auto mb-8 leading-relaxed">We have detected your request. Once the blockchain network confirms the transaction, your digital assets will be automatically dispatched to your email address.</p>
+            <button class="bg-white/5 border border-white/10 text-white px-8 py-3 rounded-lg font-mono text-xs hover:bg-white hover:text-black transition-all" onclick="closeGatewayModalDirect()">ACKNOWLEDGE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="info-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[2100] hidden items-center justify-center opacity-0 transition-opacity duration-300 p-4" onclick="closeInfoModal(event)">
+    <div id="info-modal-box" class="w-full max-w-lg bg-[#0e0e0e] border border-[#1c1c1c] shadow-[0_0_100px_rgba(0,0,0,0.8)] flex flex-col overflow-hidden rounded-2xl scale-95 transition-transform duration-300" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-start p-8 pb-4 border-b border-white/10">
+        <h2 class="font-sans text-2xl text-white font-black uppercase tracking-wide">Subscription Details</h2>
+        <button onclick="closeInfoModalDirect()" class="text-gray-500 hover:text-white transition-colors bg-transparent border-0 cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div class="p-8 pt-4 font-mono text-sm text-gray-400 space-y-4 leading-relaxed">
+        <p><span class="text-white font-bold">Uninterrupted Access:</span> Instead of paying high upfront costs for individual lifetime tools, subscriptions grant you a rotating arsenal of software for a flat monthly fee.</p>
+        <p><span class="text-blue-400 font-bold">[Basic]</span> Covers essential game assistance and performance tools. Perfect for beginners testing the waters.</p>
+        <p><span class="text-yellow-400 font-bold">[Premium]</span> Unlocks deeper configuration capabilities like our industry-leading overlay and automation features. Best value for serious players.</p>
+        <p><span class="text-purple-400 font-bold">[Lifetime]</span> The complete suite. Unrestricted, unmetered access to every tool in the 9INE arsenal, including priority updates and support.</p>
+        <div class="mt-6 pt-4 border-t border-white/5 text-xs text-gray-600">Subscriptions are billed manually via crypto. Ensure your Discord ID is correct at checkout for role assignment.</div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- Cheat Menu Panel -->
+  <section class="cheat-panel-section reveal" id="cheatPanel">
+    <div class="reviews-shell" style="align-items:flex-start;">
+      <div class="reviews-copy">
+        <h2>Cheat Panel</h2>
+        <p>A fully interactive preview of the 9INE in-game overlay. Try the color picker, toggle ESP layers, and see how the interface feels before you buy.</p>
+      </div>
+      <div class="cheat-menu" id="cheatMenu">
+        <!-- Commands -->
+        <div class="cm-section">
+          <div class="cm-header" onclick="this.parentElement.classList.toggle('collapsed')">
+            <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor"><path d="M0 0h8L4 8z"/></svg>
+            Commands
+          </div>
+          <div class="cm-body">
+            <div class="cm-row gap-2 justify-center">
+              <button class="cm-btn cm-btn-green" onclick="showEFTWaiting()"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg> Start</button>
+              <button class="cm-btn" onclick="loadCheatDefaults()"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 1 1 3 7"/><polyline points="3 22 3 16 9 16"/></svg> Load default</button>
+              <button class="cm-btn" onclick="saveCheatConfig()"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg> Save</button>
+            </div>
+          </div>
+        </div>
+        <!-- ESP -->
+        <div class="cm-section">
+          <div class="cm-header" onclick="this.parentElement.classList.toggle('collapsed')">
+            <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor"><path d="M0 0h8L4 8z"/></svg>
+            ESP
+          </div>
+          <div class="cm-body">
+            <!-- Players -->
+            <div class="cm-section cm-sub">
+              <div class="cm-header" onclick="this.parentElement.classList.toggle('collapsed')">
+                <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor"><path d="M0 0h8L4 8z"/></svg>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                Players
+              </div>
+              <div class="cm-body">
+                <div class="cm-color-row" data-idx="0">
+                  <span class="cm-label">R:<span class="cr">252</span></span>
+                  <span class="cm-label">G:<span class="cg">255</span></span>
+                  <span class="cm-label">B:<span class="cb">5</span></span>
+                  <span class="cm-label">A:<span class="ca">255</span></span>
+                  <div class="cm-swatch" style="background:rgb(252,255,5);" onclick="openCheatColorPicker(this, 0)"></div>
+                  <button class="cm-eye-btn active" onclick="this.classList.toggle('active')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                </div>
+                <div class="cm-color-row" data-idx="1">
+                  <span class="cm-label">R:<span class="cr">255</span></span>
+                  <span class="cm-label">G:<span class="cg">6</span></span>
+                  <span class="cm-label">B:<span class="cb">0</span></span>
+                  <span class="cm-label">A:<span class="ca">255</span></span>
+                  <div class="cm-swatch" style="background:rgb(255,6,0);" onclick="openCheatColorPicker(this, 1)"></div>
+                  <button class="cm-eye-btn active" onclick="this.classList.toggle('active')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                </div>
+              </div>
+            </div>
+            <!-- Items -->
+            <div class="cm-section cm-sub">
+              <div class="cm-header" onclick="this.parentElement.classList.toggle('collapsed')">
+                <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor"><path d="M0 0h8L4 8z"/></svg>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a4 4 0 0 0-8 0v2"/></svg>
+                Items
+              </div>
+              <div class="cm-body">
+                <div class="cm-color-row" data-idx="2">
+                  <span class="cm-label">R:<span class="cr">255</span></span>
+                  <span class="cm-label">G:<span class="cg">255</span></span>
+                  <span class="cm-label">B:<span class="cb">0</span></span>
+                  <span class="cm-label">A:<span class="ca">255</span></span>
+                  <div class="cm-swatch" style="background:rgb(255,255,0);" onclick="openCheatColorPicker(this, 2)"></div>
+                  <button class="cm-eye-btn active" onclick="this.classList.toggle('active')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                </div>
+                <div class="cm-color-row" data-idx="3">
+                  <span class="cm-label">R:<span class="cr">255</span></span>
+                  <span class="cm-label">G:<span class="cg">0</span></span>
+                  <span class="cm-label">B:<span class="cb">0</span></span>
+                  <span class="cm-label">A:<span class="ca">255</span></span>
+                  <div class="cm-swatch" style="background:rgb(255,0,0);" onclick="openCheatColorPicker(this, 3)"></div>
+                  <button class="cm-eye-btn" onclick="this.classList.toggle('active')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Color Picker Popup -->
+        <div class="cm-picker-overlay" id="cmPickerOverlay" style="display:none;" onclick="closeCheatColorPicker()">
+          <div class="cm-picker" onclick="event.stopPropagation()">
+            <canvas id="cmPickerCanvas" width="220" height="220"></canvas>
+            <div class="cm-picker-sidebar">
+              <canvas id="cmHueStrip" width="20" height="220"></canvas>
+              <div>
+                <div class="cm-picker-label">Current</div>
+                <div class="cm-picker-preview" id="cmPickerCurrent"></div>
+                <div class="cm-picker-label">Original</div>
+                <div class="cm-picker-preview" id="cmPickerOriginal"></div>
+              </div>
+            </div>
+            <div class="cm-picker-footer">
+              <div class="cm-picker-vals">
+                <span>R:<b id="cpR">255</b></span>
+                <span>G:<b id="cpG">0</b></span>
+                <span>B:<b id="cpB">0</b></span>
+                <span>A:<b id="cpA">255</b></span>
+              </div>
+              <div class="cm-picker-hex" id="cpHex">#FF0000FF</div>
+            </div>
+          </div>
+        </div>
+        <!-- EFT Waiting Modal -->
+        <div class="cm-eft-modal" id="cmEftModal" style="display:none;">
+          <div class="cm-eft-box">
+            <div class="cm-eft-header">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+              Information
+            </div>
+            <div class="cm-eft-body">
+              <div class="cm-eft-dots">
+                Waiting for Escape From Tarkov<span class="dot-anim">...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="reveal flex flex-col items-center gap-4">
+    <div class="flex gap-6 flex-wrap justify-center">
+      <a href="#privacy" class="text-[#333] no-underline text-[0.6rem] tracking-[0.15em] uppercase hover:text-[#666] transition-colors" data-i18n="footer.privacy">Privacy Policy</a>
+      <a href="#contact" class="text-[#333] no-underline text-[0.6rem] tracking-[0.15em] uppercase hover:text-[#666] transition-colors" data-i18n="footer.contact">Contact</a>
+      <a href="#terms" class="text-[#333] no-underline text-[0.6rem] tracking-[0.15em] uppercase hover:text-[#666] transition-colors" data-i18n="footer.terms">Terms of Service</a>
+    </div>
+    <div data-i18n="footer">(c) 2026 9INE SOFTWARE - All rights reserved.</div>
+  </footer>
+
+  <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Scroll to top">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 19V5M5 12l7-7 7 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+  </button>
+
+  <script>
+    document.body.classList.remove('page-leaving');
+    document.body.style.opacity = '1';
+    document.body.style.transform = 'none';
+
+    const translations = {
+      en: {
+        'nav.login': 'Login', 'nav.signup': 'Sign Up', 'hero.label': 'Game Software', 'hero.badge': 'Undetected - Updated 03.04', 'hero.buy': 'Buy Now',
+        'feat.preview': '9INE - live preview', 'feat.tag1': 'Aimbot', 'feat.name1': 'Advanced Aim Assist', 'feat.desc1': 'Smooth and silent aim with customizable FOV, bone targeting, target assist, and super smooth mode.',
+        'feat.tag2': 'Silent Aim', 'feat.name2': 'Undetectable Silent', 'feat.desc2': 'Adjustable chance, wall shot capability, sync rotation, and local bullet synchronization.',
+        'feat.tag3': 'Trigger Bot', 'feat.name3': 'Smart Trigger', 'feat.desc3': 'Automatic shooting with customizable delay, filtering, and per-weapon configuration.',
+        'feat.tag4': 'ESP', 'feat.name4': 'Full Visual ESP', 'feat.desc4': 'Boxes, skeletons, tracers, health bars, distance tags, and weapon info.',
+        'feat.tag5': 'Radar', 'feat.name5': 'ESP Radar', 'feat.desc5': 'Minimap radar with player positions, range control, and team filtering.',
+        'feat.tag6': 'Cloud Configs', 'feat.name6': 'Cloud Storage', 'feat.desc6': 'Save configs to cloud, share with friends, and keep 5 slots per account.',
+        'reviews.title': 'Recent Reviews', 'reviews.copy': 'A live-style vertical feed was added here with a seamless loop, soft fades, hover pause, and the same dark visual language as the rest of the page.', 'reviews.panel': 'Recent Reviews',
+        'plan.title': 'Subscription', 'plan.d7': '7 Days', 'plan.d30': '30 Days', 'plan.life': 'Lifetime', 'plan.f1': 'All features', 'plan.f2': 'Basic support', 'plan.f3': 'Try before buy', 'plan.f4': 'All features', 'plan.f5': 'Priority support', 'plan.f6': 'Config backups', 'plan.f7': 'Best value', 'plan.f8': 'All features', 'plan.f9': 'VIP support', 'plan.f10': 'Free updates forever', 'plan.f11': 'Early access to new features', 'plan.f12': 'One-time payment', 'plan.btn': 'Buy',
+        'payment.method': 'Payment Method', 'footer.privacy': 'Privacy Policy', 'footer.contact': 'Contact', 'footer.terms': 'Terms of Service', 'footer': '(c) 2026 9INE SOFTWARE - All rights reserved.'
+      },
+      ru: {
+        'nav.login': 'Login', 'nav.signup': 'Sign Up', 'hero.label': 'Game Software', 'hero.badge': 'Undetected - Updated 03.04', 'hero.buy': 'Buy Now',
+        'reviews.title': 'Recent Reviews', 'reviews.copy': 'Block with rotating reviews is placed here: seamless vertical loop, soft fades, hover pause, and matching dark styling.', 'reviews.panel': 'Recent Reviews',
+        'plan.title': 'Subscription', 'plan.d7': '7 Days', 'plan.d30': '30 Days', 'plan.life': 'Lifetime', 'plan.btn': 'Buy', 'payment.method': 'Payment Method'
+      }
+    };
+
+    function setLang(lang) {
+      localStorage.setItem('9ine_lang', lang);
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.dataset.i18n;
+        const text = translations[lang][key] || translations.en[key];
+        if (text) el.textContent = text;
+      });
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
+    }
+
+    const reviews = [
+      ['S', 'ShadowStrike92', 5, 'The ESP is crystal clear and the aimbot is smooth as butter. Been using for 3 weeks with zero detection issues. Worth every penny!'],
+      ['X', 'xTacticalGamerx', 5, "Absolutely undetected! The TPM spoofer works perfectly and I love that it's built-in. No need for separate tools."],
+      ['P', 'ProPlayer_88', 5, "Best external I've used for BO7. The bone ESP and distance indicators are game-changers. Support was helpful with setup too."],
+      ['N', 'NightHawk2024', 4, 'Great cheat overall. The aimbot FOV is customizable which is perfect. Only minor issue was initial setup but support helped me out quickly.'],
+      ['W', 'WarzoneBeast', 5, 'Been using this for Warzone and BO7 multiplayer. Works flawlessly on both. The inbuilt spoofer is a huge plus!'],
+      ['C', 'CoDKing2025', 5, "Undetected for over a month now. The streamproof mode is excellent when I'm recording. Highly recommend!"],
+      ['G', 'GhostReaper_', 5, 'The ESP features are insane. Box ESP, skeleton ESP, and health bars all work perfectly. No performance issues either.'],
+      ['A', 'ApexHunter77', 5, 'Fast delivery, easy to use, and completely undetected. The radar hack is super helpful in Warzone BR mode.'],
+      ['F', 'FaZe_Wannabe', 4, 'Really good external but wish the aimbot had more prediction options. Still 100% worth it for the price.'],
+      ['C', 'CompGamer2024', 5, "Using this in ranked and it's perfect. Smooth aim makes it look totally legit. Haven't been banned since I started using it."]
+    ];
+
+    function starSvg() {
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"></path></svg>';
+    }
+
+    function renderReviews() {
+      const track = document.getElementById('reviewsTrack');
+      const items = [...reviews, ...reviews];
+      track.innerHTML = items.map(([letter, name, rating, text]) => `
+        <div class="review-item pb-4 border-b border-gray-800 last:border-0">
+          <div class="review-row flex items-start gap-3">
+            <div class="review-avatar w-8 h-8 rounded-full bg-red-600/20 flex items-center justify-center text-red-400 text-sm font-bold flex-shrink-0">${letter}</div>
+            <div class="flex-1 min-w-0">
+              <div class="review-name font-semibold text-sm truncate">${name}</div>
+              <div class="review-stars flex items-center gap-1 my-1">${Array.from({ length: rating }, starSvg).join('')}</div>
+              <p class="review-text text-xs text-gray-400 line-clamp-3">${text}</p>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    function updateStats() {
+      const last24hEl = document.getElementById('last24hUsers');
+      const totalEl = document.getElementById('totalUsers');
+      
+      // Generate daily-stable random for last 24h users
+      if (last24hEl) {
+        const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+        const stored = localStorage.getItem('9ine_last24h');
+        let data = null;
+        try { data = stored ? JSON.parse(stored) : null; } catch(e) {}
+        
+        if (data && data.date === today) {
+          last24hEl.textContent = data.count;
+        } else {
+          const count = Math.floor(Math.random() * 41) + 10; // 10-50
+          localStorage.setItem('9ine_last24h', JSON.stringify({ date: today, count }));
+          last24hEl.textContent = count;
+        }
+      }
+      
+      if (totalEl) {
+        if (parseInt(totalEl.textContent) < 100) {
+          totalEl.textContent = 1430;
+        }
+        totalEl.textContent = Math.max(101, parseInt(totalEl.textContent) + Math.floor(Math.random() * 5));
+      }
+    }
+    updateStats();
+
+    const canvas = document.getElementById('bg');
+    const ctx = canvas.getContext('2d');
+    let W, H, particles, isScrolling = false, scrollTimeout;
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    function initParticles() {
+      particles = Array.from({ length: 80 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 1.5 + 0.3,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: (Math.random() - 0.5) * 0.3,
+        a: Math.random() * 0.4 + 0.15
+      }));
+    }
+    function drawLines() {
+      const maxDist = 140;
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const d = Math.sqrt(dx * dx + dy * dy);
+          if (d < maxDist) {
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `rgba(120,120,120,${(1 - d / maxDist) * 0.35})`;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+    function animateParticles() {
+      if (!isScrolling) {
+        ctx.clearRect(0, 0, W, H);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0) p.x = W;
+          if (p.x > W) p.x = 0;
+          if (p.y < 0) p.y = H;
+          if (p.y > H) p.y = 0;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(180,180,180,${p.a})`;
+          ctx.fill();
+        }
+        drawLines();
+      }
+      requestAnimationFrame(animateParticles);
+    }
+
+    // Hero 3D animation is handled by Spline viewer
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '50px' });
+
+    let selectedPrice = 0;
+    let selectedDays = 0;
+    let selectedPlan = 'basic';
+    let currentBilling = 'monthly';
+
+    const PLAN_META = {
+      basic: { days: 7, label: 'Basic' },
+      premium: { days: 30, label: 'Premium' },
+      lifetime: { days: 0, label: 'Lifetime' }
+    };
+
+    function getCurrentPlanPrice(plan) {
+      return Number(PRICES[currentBilling][plan]);
+    }
+
+    function handlePlanBuy(plan) {
+      selectedPlan = plan;
+      const meta = PLAN_META[plan];
+      handleBuyClick(getCurrentPlanPrice(plan), meta.days);
+    }
+
+    function handleBuyClick(price, days) {
+      selectedPrice = price;
+      selectedDays = days;
+      document.getElementById('payment-price').textContent = '$' + Number(price).toFixed(2);
+      const modal = document.getElementById('payment-modal');
+      modal.style.display = 'flex';
+      setTimeout(() => {
+        modal.style.opacity = '1';
+        document.getElementById('payment-modal-box').style.transform = 'scale(1)';
+      }, 10);
+    }
+    function closePaymentModal(event) {
+      if (event.target.id === 'payment-modal') closePaymentModalDirect();
+    }
+    function closePaymentModalDirect() {
+      const modal = document.getElementById('payment-modal');
+      const box = document.getElementById('payment-modal-box');
+      modal.style.opacity = '0';
+      box.style.transform = 'scale(0.95)';
+      setTimeout(() => { modal.style.display = 'none'; }, 300);
+    }
+    function selectPayment(method) {
+      if (method === 'funpay') {
+        const links = {
+          7: 'https://funpay.com/lots/offer?id=67677182',
+          30: 'https://funpay.com/lots/offer?id=67677203',
+          0: 'https://funpay.com/lots/offer?id=67677218'
+        };
+        window.open(links[selectedDays], '_blank');
+      } else if (method === 'online') {
+        closePaymentModalDirect();
+        setTimeout(openGatewayModal, 320);
+      } else {
+        alert('CrystalPay integration coming soon!');
+      }
+      if (method !== 'online') closePaymentModalDirect();
+    }
+
+    const CRYPTO_METHODS = [
+      { id: 'BTC', network: 'Bitcoin Network', address: 'bc1pzq2cy4k3k6svn4rzuprmdqm4ux7zyzys3xd385yseea6gsqxcezss7f84w', color: 'linear-gradient(135deg,#f7931a,#ffd58a)' },
+      { id: 'ETH', network: 'Ethereum Network', address: '0x92f4a7c19d34e9d0f1b5d6c824a10e5e2b8c0a71', color: 'linear-gradient(135deg,#8b9bff,#eef1ff)' },
+      { id: 'SOL', network: 'Solana Network', address: '8i4VKg2qfZQX7QAfTj2XW4kLPr7DzKmr3MBk4qYq1J7A', color: 'linear-gradient(135deg,#14f195,#9945ff)' },
+      { id: 'LTC', network: 'Litecoin Network', address: 'ltc1qf8d4c6jml0l5n24j39md67wzx89srk2zr4v6nw', color: 'linear-gradient(135deg,#345d9d,#b8c6dc)' },
+      { id: 'BNB', network: 'BNB Smart Chain', address: '0x65c6a3c17a27f9e88f1cf99f4d9721ef839e4b28', color: 'linear-gradient(135deg,#f3ba2f,#fff2a8)' },
+      { id: 'USDT', network: 'TRC20 Network', address: 'TQ9mZzW6eWmR3pM9vBFrKpKk4oB6qYiU6w', color: 'linear-gradient(135deg,#26a17b,#a8ffe3)' },
+      { id: 'USDC', network: 'ERC20 Network', address: '0x3fa8b721a7c1c1f8e2d8f9b8d420eb2f3e0d4a93', color: 'linear-gradient(135deg,#2775ca,#a9d5ff)' },
+      { id: 'XRP', network: 'Ripple Network', address: 'rEb8TK3gBgk5auZkwc6sHnwrGVJH8DuaLh', color: 'linear-gradient(135deg,#ffffff,#6b7280)' }
+    ];
+    let selectedCrypto = null;
+
+    function renderCryptoGrid() {
+      const grid = document.getElementById('cryptoGrid');
+      if (!grid) return;
+      grid.innerHTML = CRYPTO_METHODS.map((coin) => `
+        <button class="crypto-option" data-crypto="${coin.id}" onclick="selectCrypto('${coin.id}')">
+          <div class="crypto-coin" style="background:${coin.color}">${coin.id}</div>
+          <span>${coin.id}</span>
+        </button>
+      `).join('');
+    }
+
+    function openGatewayModal() {
+      const modal = document.getElementById('gateway-modal');
+      modal.style.display = 'flex';
+      document.getElementById('gateway-auth').classList.add('active');
+      document.getElementById('gateway-pay').classList.remove('active');
+      document.getElementById('gateway-success').classList.remove('active');
+      document.getElementById('depositBox').classList.add('hidden');
+      document.getElementById('gatewayTerms').checked = false;
+      selectedCrypto = null;
+      updateGatewayConfirm();
+      renderCryptoGrid();
+      setTimeout(() => modal.classList.add('visible'), 10);
+    }
+
+    function closeGatewayModal(event) {
+      if (event.target.id === 'gateway-modal') closeGatewayModalDirect();
+    }
+
+    function closeGatewayModalDirect() {
+      const modal = document.getElementById('gateway-modal');
+      modal.classList.remove('visible');
+      setTimeout(() => { modal.style.display = 'none'; }, 300);
+    }
+
+    function submitGatewayAuth(event) {
+      event.preventDefault();
+      document.getElementById('gateway-auth').classList.remove('active');
+      document.getElementById('gateway-pay').classList.add('active');
+    }
+
+    function gatewayBackToAuth() {
+      document.getElementById('gateway-pay').classList.remove('active');
+      document.getElementById('gateway-auth').classList.add('active');
+    }
+
+    function selectCrypto(id) {
+      selectedCrypto = CRYPTO_METHODS.find((coin) => coin.id === id);
+      document.querySelectorAll('.crypto-option').forEach((btn) => btn.classList.toggle('selected', btn.dataset.crypto === id));
+      document.getElementById('depositBox').classList.remove('hidden');
+      const livePrice = selectedPlan ? getCurrentPlanPrice(selectedPlan) : Number(selectedPrice || 0);
+      selectedPrice = livePrice;
+      document.getElementById('gatewayAmount').textContent = '€' + livePrice.toFixed(2);
+      document.getElementById('gatewayNetwork').textContent = selectedCrypto.network;
+      document.getElementById('gatewayAddress').textContent = selectedCrypto.address;
+      document.getElementById('gatewayWarning').textContent = 'Send only ' + selectedCrypto.id + ' to this address.';
+      updateGatewayConfirm();
+    }
+
+    function updateGatewayConfirm() {
+      const btn = document.getElementById('gatewayConfirm');
+      const terms = document.getElementById('gatewayTerms');
+      const ready = Boolean(selectedCrypto && terms && terms.checked);
+      if (!btn) return;
+      btn.disabled = !ready;
+      btn.className = ready
+        ? 'w-full py-4 rounded-lg font-mono text-sm font-bold uppercase tracking-widest transition-all duration-300 bg-white text-black hover:bg-gray-200 active:scale-95'
+        : 'w-full py-4 rounded-lg font-mono text-sm font-bold uppercase tracking-widest transition-all duration-300 bg-white/5 text-gray-600 cursor-not-allowed';
+    }
+
+    function copyGatewayAddress() {
+      const address = document.getElementById('gatewayAddress').textContent;
+      navigator.clipboard?.writeText(address);
+    }
+
+    function confirmGatewayTransaction() {
+      if (!selectedCrypto || !document.getElementById('gatewayTerms').checked) return;
+      document.getElementById('gateway-pay').classList.remove('active');
+      document.getElementById('gateway-success').classList.add('active');
+    }
+
+    function openAuthModal(type) {
+      const modal = document.getElementById(type + 'Modal');
+      modal.classList.add('visible');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => modal.querySelector('input:not([type="hidden"])')?.focus(), 80);
+    }
+
+    function closeAuthModal(event, type) {
+      if (event.target.id === type + 'Modal') closeAuthModalDirect(type);
+    }
+
+    function closeAuthModalDirect(type) {
+      document.getElementById(type + 'Modal').classList.remove('visible');
+      document.body.style.overflow = '';
+    }
+
+    function openInfoModal() {
+      const modal = document.getElementById('info-modal');
+      modal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => {
+        modal.style.opacity = '1';
+        document.getElementById('info-modal-box').style.transform = 'scale(1)';
+      }, 10);
+    }
+
+    function closeInfoModal(event) {
+      if (event.target.id === 'info-modal') closeInfoModalDirect();
+    }
+
+    function closeInfoModalDirect() {
+      const modal = document.getElementById('info-modal');
+      const box = document.getElementById('info-modal-box');
+      modal.style.opacity = '0';
+      box.style.transform = 'scale(0.95)';
+      setTimeout(() => {
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+      }, 300);
+    }
+
+    // Duration toggle
+    const PRICES = {
+      monthly: { basic: '19.99', premium: '79.99', lifetime: '149.99', suffix: '/mo' },
+      yearly:  { basic: '143.93', premium: '575.93', lifetime: '1079.93', suffix: '/yr' }
+    };
+
+    // Ensure initial state is correct on load
+    document.addEventListener('DOMContentLoaded', () => {
+      const btnM = document.getElementById('btn-monthly');
+      if (btnM) {
+        btnM.classList.add('active');
+      }
+    });
+    function toggleDuration(mode) {
+      currentBilling = mode;
+      const btnM = document.getElementById('btn-monthly');
+      const btnY = document.getElementById('btn-yearly');
+      
+      btnM.classList.remove('active');
+      btnY.classList.remove('active');
+      
+      if (mode === 'yearly') {
+        btnY.classList.add('active');
+      } else {
+        btnM.classList.add('active');
+      }
+      
+      // Update prices
+      const cards = document.querySelectorAll('#pricing .flare-inner');
+      const order = ['basic', 'premium', 'lifetime'];
+      cards.forEach((card, idx) => {
+        const priceEl = card.querySelector('.text-4xl');
+        const suffixEl = priceEl ? priceEl.nextElementSibling : null;
+        if (priceEl) priceEl.textContent = PRICES[mode][order[idx]];
+        if (suffixEl) suffixEl.textContent = PRICES[mode].suffix;
+      });
+      if (selectedPlan) selectedPrice = getCurrentPlanPrice(selectedPlan);
+    }
+
+    // Notification toasts (stacked)
+    const TOAST_MAP = {
+      subs: 'notificationToast',
+      promo: 'notificationPromo',
+      ban: 'notificationBan'
+    };
+
+    function showNotification() {
+      // Sequentially reveal each toast
+      const order = ['subs', 'promo', 'ban'];
+      order.forEach((key, i) => {
+        const el = document.getElementById(TOAST_MAP[key]);
+        if (!el) return;
+        setTimeout(() => el.classList.add('visible'), 1100 + i * 700);
+      });
+      startPromoTimer();
+    }
+
+    function dismissNotification(key) {
+      const el = document.getElementById(TOAST_MAP[key]);
+      if (!el) return;
+      el.classList.remove('visible');
+      el.style.maxHeight = el.offsetHeight + 'px';
+      requestAnimationFrame(() => {
+        el.style.maxHeight = '0';
+        el.style.marginTop = '0';
+        el.style.marginBottom = '-0.85rem';
+      });
+      setTimeout(() => { el.style.display = 'none'; }, 500);
+    }
+
+    function copyPromoCode(box) {
+      const code = box.querySelector('.promo-code')?.textContent || '';
+      navigator.clipboard?.writeText(code);
+      const span = box.querySelector('.promo-code');
+      const orig = span.textContent;
+      span.textContent = 'COPIED!';
+      span.style.color = '#22c55e';
+      setTimeout(() => {
+        span.textContent = orig;
+        span.style.color = '';
+      }, 1200);
+    }
+
+    let promoSeconds = 0;
+    function startPromoTimer() {
+      const display = document.getElementById('promoTimer');
+      if (!display) return;
+      
+      const PROMO_KEY = '9ine_promo_expires';
+      const stored = localStorage.getItem(PROMO_KEY);
+      let expiresAt;
+      
+      if (stored) {
+        expiresAt = parseInt(stored, 10);
+      } else {
+        expiresAt = Date.now() + 12 * 60 * 60 * 1000;
+        localStorage.setItem(PROMO_KEY, String(expiresAt));
+      }
+      
+      const tick = () => {
+        let remaining = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
+        promoSeconds = remaining;
+        
+        if (remaining <= 0) {
+          // Reset timer to 12 hours
+          expiresAt = Date.now() + 12 * 60 * 60 * 1000;
+          localStorage.setItem(PROMO_KEY, String(expiresAt));
+          remaining = 12 * 60 * 60;
+        }
+        
+        const h = String(Math.floor(remaining / 3600)).padStart(2, '0');
+        const m = String(Math.floor((remaining % 3600) / 60)).padStart(2, '0');
+        const s = String(remaining % 60).padStart(2, '0');
+        display.textContent = `${h}:${m}:${s}`;
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    // Cheat Menu Logic
+    const cmColors = [
+      { r: 252, g: 255, b: 5, a: 255 },
+      { r: 255, g: 6, b: 0, a: 255 },
+      { r: 255, g: 255, b: 0, a: 255 },
+      { r: 255, g: 0, b: 0, a: 255 }
+    ];
+    let activePickerIdx = -1;
+    let pickerHue = 0;
+
+    function openCheatColorPicker(swatch, idx) {
+      activePickerIdx = idx;
+      const overlay = document.getElementById('cmPickerOverlay');
+      overlay.style.display = 'flex';
+      const c = cmColors[idx];
+      document.getElementById('cmPickerOriginal').style.background = `rgb(${c.r},${c.g},${c.b})`;
+      document.getElementById('cmPickerCurrent').style.background = `rgb(${c.r},${c.g},${c.b})`;
+      updatePickerDisplay(c);
+      drawHueStrip();
+      drawSatVal();
+    }
+
+    function closeCheatColorPicker() {
+      document.getElementById('cmPickerOverlay').style.display = 'none';
+      activePickerIdx = -1;
+    }
+
+    function drawHueStrip() {
+      const canvas = document.getElementById('cmHueStrip');
+      const ctx = canvas.getContext('2d');
+      const h = canvas.height;
+      for (let i = 0; i < h; i++) {
+        ctx.fillStyle = `hsl(${(i / h) * 360}, 100%, 50%)`;
+        ctx.fillRect(0, i, 20, 1);
+      }
+      canvas.onmousedown = canvas.onmousemove = (e) => {
+        if (e.buttons !== 1 && e.type !== 'mousedown') return;
+        if (e.buttons === 0 && e.type === 'mousemove') return;
+        const rect = canvas.getBoundingClientRect();
+        const y = Math.max(0, Math.min(e.clientY - rect.top, h - 1));
+        pickerHue = (y / h) * 360;
+        drawSatVal();
+      };
+    }
+
+    function drawSatVal() {
+      const canvas = document.getElementById('cmPickerCanvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      // Fill with hue
+      ctx.fillStyle = `hsl(${pickerHue}, 100%, 50%)`;
+      ctx.fillRect(0, 0, w, h);
+      // White gradient left-right
+      const gw = ctx.createLinearGradient(0, 0, w, 0);
+      gw.addColorStop(0, 'rgba(255,255,255,1)');
+      gw.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = gw;
+      ctx.fillRect(0, 0, w, h);
+      // Black gradient top-bottom
+      const gb = ctx.createLinearGradient(0, 0, 0, h);
+      gb.addColorStop(0, 'rgba(0,0,0,0)');
+      gb.addColorStop(1, 'rgba(0,0,0,1)');
+      ctx.fillStyle = gb;
+      ctx.fillRect(0, 0, w, h);
+
+      canvas.onmousedown = canvas.onmousemove = (e) => {
+        if (e.buttons !== 1 && e.type !== 'mousedown') return;
+        if (e.buttons === 0 && e.type === 'mousemove') return;
+        const rect = canvas.getBoundingClientRect();
+        const x = Math.max(0, Math.min(e.clientX - rect.left, w - 1));
+        const y = Math.max(0, Math.min(e.clientY - rect.top, h - 1));
+        const pixel = ctx.getImageData(x, y, 1, 1).data;
+        if (activePickerIdx >= 0) {
+          cmColors[activePickerIdx] = { r: pixel[0], g: pixel[1], b: pixel[2], a: 255 };
+          applyPickerColor(cmColors[activePickerIdx]);
+        }
+      };
+    }
+
+    function applyPickerColor(c) {
+      updatePickerDisplay(c);
+      document.getElementById('cmPickerCurrent').style.background = `rgb(${c.r},${c.g},${c.b})`;
+      // Update the swatch and labels in the row
+      const row = document.querySelector(`.cm-color-row[data-idx="${activePickerIdx}"]`);
+      if (row) {
+        row.querySelector('.cm-swatch').style.background = `rgb(${c.r},${c.g},${c.b})`;
+        row.querySelector('.cr').textContent = c.r;
+        row.querySelector('.cg').textContent = c.g;
+        row.querySelector('.cb').textContent = c.b;
+        row.querySelector('.ca').textContent = c.a;
+      }
+    }
+
+    function updatePickerDisplay(c) {
+      document.getElementById('cpR').textContent = c.r;
+      document.getElementById('cpG').textContent = c.g;
+      document.getElementById('cpB').textContent = c.b;
+      document.getElementById('cpA').textContent = c.a;
+      document.getElementById('cpHex').textContent = '#' +
+        c.r.toString(16).padStart(2,'0').toUpperCase() +
+        c.g.toString(16).padStart(2,'0').toUpperCase() +
+        c.b.toString(16).padStart(2,'0').toUpperCase() + 'FF';
+    }
+
+    function showEFTWaiting() {
+      document.getElementById('cmEftModal').style.display = 'flex';
+      setTimeout(() => { document.getElementById('cmEftModal').style.display = 'none'; }, 5000);
+    }
+
+    function loadCheatDefaults() {
+      cmColors[0] = { r: 252, g: 255, b: 5, a: 255 };
+      cmColors[1] = { r: 255, g: 6, b: 0, a: 255 };
+      cmColors[2] = { r: 255, g: 255, b: 0, a: 255 };
+      cmColors[3] = { r: 255, g: 0, b: 0, a: 255 };
+      document.querySelectorAll('.cm-color-row').forEach((row, i) => {
+        const c = cmColors[i];
+        row.querySelector('.cm-swatch').style.background = `rgb(${c.r},${c.g},${c.b})`;
+        row.querySelector('.cr').textContent = c.r;
+        row.querySelector('.cg').textContent = c.g;
+        row.querySelector('.cb').textContent = c.b;
+        row.querySelector('.ca').textContent = c.a;
+      });
+    }
+
+    function saveCheatConfig() {
+      localStorage.setItem('9ine_cheat_colors', JSON.stringify(cmColors));
+    }
+
+    // Radar Logic
+    const EFT_DB = {
+      BOSS: ["Reshala", "Killa", "Shturman", "Glukhar", "Sanitar", "Tagilla", "Kaban", "Kollontay", "Partisan", "Shadow of Tagilla", "Knight", "Big Pipe", "Birdeye", "Zhrets", "Zryachiy"],
+      RAIDERS: ["Akula", "Assa", "Balu", "Barrakuda", "Bars", "Berkut", "Bob", "BZT", "Dikobraz", "Gadyuka", "Gepard", "Grif", "Grizzli", "Gyurza", "Irbis", "Jaguar", "Karakurt", "Korsak", "Kuguar", "Lis", "Lun", "Mongoose", "Shtorm", "Shram", "Vepr", "Volk"],
+      SCAV: ["Sanya", "Kolya", "Petya", "Vitya", "Grisha", "Zhenya", "Dima", "Lesha", "Misha", "Petrovich", "Ivanovich", "Sergeich", "Starik", "Boroda", "Tyoma", "Yarik", "Kostya", "Slava", "Tolik", "Vovan"],
+      PMC: ["xX_SniperGod_Xx", "ShadowStrike", "GhostScope", "R4pt0r", "KillSwitch", "NoScopeKing", "FlashBang", "Viper_Actual", "St3alth", "Reaper1st", "FragOut", "BlitzKrieg", "SixSense", "AceVentura", "Nova_7", "_KillJoy_", "CbIHuK_228", "TyIIIkaH", "B_u3_Pacce9a", "Cy6ok_42", "M0p0z", "KapT0LLIka", "Russkiy_Medved", "CTaJIbHoJ", "KpecT_02", "XoJlHoDog", "__CmepTb__", "Be3y4uK", "Bed_Ha_4ac", "CTpeJIoK_174"]
+    };
+    const EFT_WEAPONS = ["M4A1", "HK416A5", "AK-74N", "Mutant", "RD-704", "SA-58", "RSASS", "SR-25", "AXMC", "Lapua", "MP7A2", "Vector", "P90", "MCX", "VSS", "AS VAL"];
+    const RADAR_ENTITIES = [];
+    const ENTITY_GROUPS = ["PMC", "SCAV", "BOSS", "RAIDERS"];
+
+    // Predefined safe spawn points on the Customs map (% coordinates)
+    const CUSTOMS_SPAWNS = [
+      { x: 15, y: 55 },  // Big Red area
+      { x: 20, y: 50 },  // Storage
+      { x: 25, y: 48 },  // Near river
+      { x: 30, y: 42 },  // Bridge area
+      { x: 35, y: 50 },  // Construction
+      { x: 42, y: 45 },  // Dorms area
+      { x: 48, y: 48 },  // Gas station
+      { x: 55, y: 50 },  // Bus depot
+      { x: 60, y: 47 },  // Main road
+      { x: 65, y: 42 },  // Warehouse
+      { x: 70, y: 48 },  // Customs building
+      { x: 75, y: 45 },  // Military base
+      { x: 80, y: 40 },  // Sniper area
+      { x: 85, y: 38 },  // Factory zone
+      { x: 50, y: 52 },  // Center road
+      { x: 38, y: 55 },  // Riverside
+      { x: 58, y: 44 },  // Checkpoint
+      { x: 72, y: 50 },  // Rail area
+    ];
+
+    function initRadar() {
+      const container = document.getElementById('radar-entities');
+      container.classList.add('show-hp', 'show-fov', 'show-labels', 'show-names', 'show-weapon', 'show-ammo', 'show-group', 'show-model');
+      
+      const count = Math.min(10, CUSTOMS_SPAWNS.length);
+      const usedSpawns = [...CUSTOMS_SPAWNS].sort(() => Math.random() - 0.5).slice(0, count);
+      
+      for (let i = 0; i < count; i++) {
+        const group = ENTITY_GROUPS[Math.floor(Math.random() * ENTITY_GROUPS.length)];
+        const spawn = usedSpawns[i];
+        const entity = {
+          id: i,
+          group: group,
+          name: EFT_DB[group][Math.floor(Math.random() * EFT_DB[group].length)],
+          weapon: EFT_WEAPONS[Math.floor(Math.random() * EFT_WEAPONS.length)],
+          ammo: Math.floor(Math.random() * 30) + 1,
+          hp: Math.floor(Math.random() * 40) + 60,
+          x: spawn.x + (Math.random() - 0.5) * 4,
+          y: spawn.y + (Math.random() - 0.5) * 4,
+          rot: Math.random() * 360,
+          vx: 0,
+          vy: 0,
+          dom: null
+        };
+        
+        const el = document.createElement('div');
+        el.className = `entity ${entity.group}`;
+        el.id = `ent-${i}`;
+        el.innerHTML = `
+          <div class="entity-fov" style="transform: translate(-50%, -50%) rotate(${entity.rot}deg)"></div>
+          <div class="entity-dot"></div>
+          <div class="entity-model">👤</div>
+          <div class="entity-hp-bar"><div class="hp-fill" style="width: ${entity.hp}%"></div></div>
+          <div class="entity-info">
+            <div class="e-group">[${entity.group}]</div>
+            <div class="e-name">${entity.name}</div>
+            <div class="e-weapon">${entity.weapon}</div>
+            <div class="e-ammo">${entity.ammo}/30</div>
+          </div>
+        `;
+        container.appendChild(el);
+        entity.dom = el;
+        RADAR_ENTITIES.push(entity);
+      }
+      requestAnimationFrame(animateRadar);
+    }
+
+    function animateRadar() {
+      RADAR_ENTITIES.forEach(ent => {
+        // Entities stay in place, only FOV slowly rotates
+        ent.rot += 0.15;
+        ent.dom.style.left = `${ent.x}%`;
+        ent.dom.style.top = `${ent.y}%`;
+        const fov = ent.dom.querySelector('.entity-fov');
+        if (fov) fov.style.transform = `translate(-50%, -50%) rotate(${ent.rot}deg)`;
+      });
+      requestAnimationFrame(animateRadar);
+    }
+
+    function toggleRadarSettings() {
+      document.getElementById('radarSettings').classList.toggle('open');
+    }
+
+    function updateRadarEntityStyles(type, visible) {
+      const container = document.getElementById('radar-entities');
+      if (container) container.classList.toggle(`show-${type}`, visible);
+    }
+
+    function toggleRadarGroup(group, visible) {
+      document.querySelectorAll(`.entity.${group}`).forEach(el => {
+        el.style.display = visible ? 'block' : 'none';
+      });
+    }
+
+    function syncAccountState() {
+      const user = localStorage.getItem('9ine_user');
+      const login = document.querySelector('.btn-login');
+      const signup = document.querySelector('.btn-signup');
+      const account = document.getElementById('btnAccount');
+      if (!user) return;
+      const parsed = JSON.parse(user);
+      login.style.display = 'none';
+      signup.style.display = 'none';
+      account.classList.add('visible');
+      account.title = parsed.username || 'My Account';
+    }
+
+    document.getElementById('loginModal').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const username = new FormData(event.currentTarget).get('username') || 'User';
+      localStorage.setItem('9ine_user', JSON.stringify({ username }));
+      closeAuthModalDirect('login');
+      syncAccountState();
+    });
+
+    document.getElementById('registerModal').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const username = new FormData(event.currentTarget).get('username') || 'User';
+      localStorage.setItem('9ine_user', JSON.stringify({ username }));
+      closeAuthModalDirect('register');
+      syncAccountState();
+    });
+
+    document.querySelectorAll('.update-toggle').forEach((button) => {
+      button.addEventListener('click', () => {
+        const item = button.closest('.update-item');
+        document.querySelectorAll('.update-item').forEach((entry) => {
+          if (entry !== item) entry.classList.remove('open');
+        });
+        item.classList.toggle('open');
+      });
+    });
+
+    const mediaItems = [
+      { src: 'https://www.youtube.com/embed/RIpFnvcF2uw', caption: 'PROJECTDELUXE | PREVIEW' },
+      { src: 'https://www.youtube.com/embed/ug5YbIUEcyo', caption: 'DELUXE - DECEMBER UPDATE' },
+      { src: 'https://www.youtube.com/embed/sr7ghsBabcY', caption: 'DELUXE - CHEATS FOR SA:MP' }
+    ];
+    let mediaIndex = 0;
+
+    function changeMedia(direction) {
+      mediaIndex = (mediaIndex + direction + mediaItems.length) % mediaItems.length;
+      document.getElementById('mediaFrame').src = mediaItems[mediaIndex].src;
+      document.getElementById('mediaCaption').textContent = mediaItems[mediaIndex].caption;
+    }
+
+    window.addEventListener('resize', () => { resize(); initParticles(); });
+    window.addEventListener('scroll', () => {
+      isScrolling = true;
+      clearTimeout(scrollTimeout);
+      scrollTimeout = setTimeout(() => { isScrolling = false; }, 150);
+      document.getElementById('scrollTop').classList.toggle('visible', window.scrollY > 300);
+    }, { passive: true });
+
+    document.querySelectorAll('button, .btn-card, .btn-buy').forEach((btn) => {
+      btn.addEventListener('click', function(e) {
+        const ripple = document.createElement('span');
+        ripple.classList.add('ripple');
+        const rect = this.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+        ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+        this.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 500);
+      });
+    });
+
+    renderReviews();
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    syncAccountState();
+    setLang(localStorage.getItem('9ine_lang') || 'en');
+    resize();
+    initParticles();
+    animateParticles();
+    showNotification();
+    initRadar();
+  </script>
+</body>
+</html>
